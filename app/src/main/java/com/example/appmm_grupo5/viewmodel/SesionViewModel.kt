@@ -9,7 +9,7 @@ import com.example.appmm_grupo5.data.SesionDataStore
 import com.example.appmm_grupo5.model.EncuestaUiState
 import com.example.appmm_grupo5.model.PerfilUiState
 import com.example.appmm_grupo5.model.Usuario
-import com.example.appmm_grupo5.network.RetrofitClient
+import com.example.appmm_grupo5.network.UsuarioRetrofit
 import com.example.appmm_grupo5.repository.PerfilRepository
 import com.example.appmm_grupo5.repository.ResultadoUsuario
 import com.example.appmm_grupo5.repository.UsuarioRepository
@@ -25,7 +25,7 @@ import java.io.File
 // El usuario vive en el microservicio ms-usuarios; el perfil y la encuesta siguen en Room.
 class SesionViewModel @JvmOverloads constructor(
     application: Application,
-    private val usuarioRepositorio: UsuarioRepository = UsuarioRepository(RetrofitClient.usuarioApi)
+    private val usuarioRepositorio: UsuarioRepository = UsuarioRepository(UsuarioRetrofit.api)
 ) : AndroidViewModel(application) {
 
     // DataStore creado con contexto de aplicacion

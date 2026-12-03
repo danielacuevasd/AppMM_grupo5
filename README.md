@@ -119,7 +119,7 @@ app/src/main/java/com/example/appmm_grupo5/
 ├── data/           # Room (DAOs de perfil y encuesta, AppDatabase), SesionDataStore
 ├── model/          # Entidades y estados de interfaz
 ├── navigation/     # NavGraph, Screen, NavigationEvent
-├── network/        # Retrofit: RetrofitClient, UsuarioApi, CatalogoApi, MealApiService y DTOs
+├── network/        # Retrofit: UsuarioRetrofit, CatalogoRetrofit, MealRetrofit, UsuarioApi, CatalogoApi, MealApiService y DTOs
 ├── notificaciones/ # Canal y envío de notificaciones
 ├── repository/     # Repositorios (usuarios, catálogo, perfil, API externa)
 ├── ui/             # Componentes, pantallas y tema
@@ -218,7 +218,7 @@ Debe responder `Verifies` y mostrar el certificado `CN=Master Martini Grupo 5`.
 1. Desinstala antes la versión de desarrollo, porque está firmada con otra llave y Android no permite actualizar entre firmas distintas.
 2. Enciende `ms-usuarios` (puerto 8081) y `ms-catalogo` (puerto 8082) como se indica en "Cómo ejecutar".
 3. Instala el APK con `adb install app/release/app-release.apk`, o arrástralo sobre el emulador.
-4. La app llama a los servicios en `10.0.2.2`. En un celular físico no funcionaría sin cambiar esa URL (`RetrofitClient.kt`) por la IP del computador y volver a generar el APK.
+4. La app llama a los servicios en `10.0.2.2`. En un celular físico no funcionaría sin cambiar esa URL (`UsuarioRetrofit.kt y CatalogoRetrofit.kt`) por la IP del computador y volver a generar el APK.
 
 ### Evidencia de la llave y del APK
 

@@ -15,7 +15,7 @@ import androidx.core.content.ContextCompat
 import com.example.appmm_grupo5.MainActivity
 import com.example.appmm_grupo5.R
 import com.example.appmm_grupo5.model.Contenido
-import com.example.appmm_grupo5.network.RetrofitClient
+import com.example.appmm_grupo5.network.CatalogoRetrofit
 import com.example.appmm_grupo5.repository.ContenidoRepository
 import com.example.appmm_grupo5.repository.ResultadoCatalogo
 
@@ -87,7 +87,7 @@ object Notificaciones {
 
     // Busca un contenido del catálogo según los intereses y avisa de él
     suspend fun avisarContenidoNuevo(context: Context, intereses: Set<String>): Boolean {
-        val resultado = ContenidoRepository(RetrofitClient.catalogoApi).filtrar()
+        val resultado = ContenidoRepository(CatalogoRetrofit.api).filtrar()
         if (resultado !is ResultadoCatalogo.Exito) return false
         val elegido = elegirContenido(resultado.datos, intereses) ?: return false
         return mostrar(
