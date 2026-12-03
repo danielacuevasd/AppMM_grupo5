@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/usuarios")
@@ -44,5 +45,13 @@ public class UsuarioController {
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         servicio.eliminar(id);
         return ResponseEntity.noContent().build();
+    }
+
+    // Solo para VENTAS: la app envía la cabecera X-Rol con el rol del usuario logueado
+    @GetMapping
+    public List<UsuarioResponse> listar(
+            @RequestHeader(value = "X-Rol", required = false) String rolSolicitante,
+            @RequestParam(value = "rol", required = false) String rol) {
+        return servicio.listar(rolSolicitante, rol);
     }
 }

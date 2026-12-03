@@ -59,11 +59,13 @@ La entrega está formada por tres partes que se comunican con **Retrofit**:
 
 | Método | Ruta | Descripción | Respuestas |
 |---|---|---|---|
-| POST | `/api/usuarios` | Registrar usuario. Body: `nombre`, `correo`, `telefono`, `clave` | 201, 400 (datos inválidos), 409 (correo repetido) |
+| POST | `/api/usuarios` | Registrar usuario. Body: `nombre`, `correo`, `telefono`, `clave`, `rol` (opcional: `CLIENTE` por defecto, `CHEF`, `MARKETING` o `VENTAS`) | 201, 400 (datos o rol inválidos), 409 (correo repetido) |
 | POST | `/api/usuarios/login` | Iniciar sesión. Body: `correo`, `clave` | 200, 401 (credenciales incorrectas) |
+| GET | `/api/usuarios?rol=` | Listar usuarios, con filtro opcional por rol. Exige la cabecera `X-Rol: VENTAS` | 200, 400 (rol inválido), 403 (cabecera ausente o de otro rol) |
 | GET | `/api/usuarios/{id}` | Obtener un usuario | 200, 404 |
 | PUT | `/api/usuarios/{id}` | Editar. Body: `nombre`, `telefono`, `clave` (opcional) | 200, 400, 404 |
 | DELETE | `/api/usuarios/{id}` | Eliminar la cuenta | 204, 404 |
+
 
 Las respuestas nunca incluyen la clave. Base de datos: `jdbc:h2:file:./data/usuarios`.
 
@@ -232,6 +234,8 @@ Debe responder `Verifies` y mostrar el certificado `CN=Master Martini Grupo 5`.
 
 - Los datos y contenidos son ficticios. Los microservicios corren en el computador y la app se prueba en el emulador.
 - La clave se guarda con SHA-256 sin sal en el servidor; en un producto real se usaría un algoritmo para claves (bcrypt o Argon2) y se protegería la API con autenticación.
+- Los roles (`CLIENTE`, `CHEF`, `MARKETING`, `VENTAS`) se envían en la cabecera `X-Rol` y el servidor confía en ella. Es una solución de MVP; en un producto real el rol saldría de un token firmado (JWT).
+- El rol se elige al registrarse y no se puede cambiar desde la edición de perfil.
 - La app usa HTTP (`usesCleartextTraffic`) porque los servicios son locales; en producción serían HTTPS.
 - Los favoritos no verifican contra `ms-usuarios` que el usuario exista: se mantuvo cada microservicio independiente.
 - La notificación es local y de demostración.

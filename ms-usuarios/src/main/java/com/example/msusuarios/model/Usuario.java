@@ -22,15 +22,22 @@ public class Usuario {
     @Column(name = "clave_hash", nullable = false)
     private String claveHash;
 
+    // El valor por defecto en la columna evita que falle el arranque con una base H2 que ya tiene usuarios
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, columnDefinition = "varchar(20) default 'CLIENTE'")
+    private Rol rol = Rol.CLIENTE;
+
     public Usuario() {
     }
 
-    public Usuario(String nombre, String correo, String telefono, String claveHash) {
+    public Usuario(String nombre, String correo, String telefono, String claveHash, Rol rol) {
         this.nombre = nombre;
         this.correo = correo;
         this.telefono = telefono;
         this.claveHash = claveHash;
+        this.rol = rol;
     }
+
 
     public Long getId() { return id; }
     public String getNombre() { return nombre; }
@@ -41,4 +48,6 @@ public class Usuario {
     public void setTelefono(String telefono) { this.telefono = telefono; }
     public String getClaveHash() { return claveHash; }
     public void setClaveHash(String claveHash) { this.claveHash = claveHash; }
+    public Rol getRol() { return rol; }
+    public void setRol(Rol rol) { this.rol = rol; }
 }

@@ -7,5 +7,6 @@ public record RegistroRequest(
         @NotBlank String nombre,
         @NotBlank @Email String correo,
         @NotBlank String telefono,
-        @NotBlank String clave) {
+        @NotBlank String clave,
+        String rol) {
 }
