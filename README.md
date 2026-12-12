@@ -61,6 +61,8 @@ La entrega está formada por tres partes que se comunican con **Retrofit**:
 |---|---|---|---|
 | POST | `/api/usuarios` | Registrar usuario. Body: `nombre`, `correo`, `telefono`, `clave`, `rol` (opcional: `CLIENTE` por defecto, `CHEF`, `MARKETING` o `VENTAS`) | 201, 400 (datos o rol inválidos), 409 (correo repetido) |
 | POST | `/api/usuarios/login` | Iniciar sesión. Body: `correo`, `clave` | 200, 401 (credenciales incorrectas) |
+| POST | `/api/usuarios/recuperar` | Pedir recuperación de clave. Body: `correo`. Devuelve un código de verificación de 6 dígitos (`codigoDemo`) válido por 10 minutos | 200, 400, 404 (correo no registrado) |
+| POST | `/api/usuarios/restablecer` | Guardar una clave nueva. Body: `correo`, `codigo`, `clave` (mínimo 8 caracteres) | 204, 400 (código incorrecto, vencido o ya usado, o clave inválida), 404 |
 | GET | `/api/usuarios?rol=` | Listar usuarios, con filtro opcional por rol. Exige la cabecera `X-Rol: VENTAS` | 200, 400 (rol inválido), 403 (cabecera ausente o de otro rol) |
 | GET | `/api/usuarios/{id}` | Obtener un usuario | 200, 404 |
 | PUT | `/api/usuarios/{id}` | Editar. Body: `nombre`, `telefono`, `clave` (opcional) | 200, 400, 404 |
@@ -234,6 +236,7 @@ Debe responder `Verifies` y mostrar el certificado `CN=Master Martini Grupo 5`.
 
 - Los datos y contenidos son ficticios. Los microservicios corren en el computador y la app se prueba en el emulador.
 - La clave se guarda con SHA-256 sin sal en el servidor; en un producto real se usaría un algoritmo para claves (bcrypt o Argon2) y se protegería la API con autenticación.
+- La recuperación de clave es de demostración: no se envía correo y el servidor devuelve el código en la respuesta (`codigoDemo`); en un producto real llegaría por correo. Los códigos viven en memoria (se pierden al reiniciar), no limitan los intentos fallidos y el 404 revela si un correo está registrado.
 - Los roles (`CLIENTE`, `CHEF`, `MARKETING`, `VENTAS`) se envían en la cabecera `X-Rol` y los servidores confían en ella (`ms-usuarios` para el listado de usuarios y `ms-catalogo` para crear, editar y eliminar contenidos). Es una solución de MVP; en un producto real el rol saldría de un token firmado (JWT).
 - El rol se elige al registrarse y no se puede cambiar desde la edición de perfil.
 - La app usa HTTP (`usesCleartextTraffic`) porque los servicios son locales; en producción serían HTTPS.
