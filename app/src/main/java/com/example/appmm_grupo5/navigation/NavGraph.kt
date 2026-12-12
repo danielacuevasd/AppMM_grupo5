@@ -17,6 +17,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.example.appmm_grupo5.ui.screens.AjustesScreen
 import com.example.appmm_grupo5.ui.screens.AprenderScreen
 import com.example.appmm_grupo5.ui.screens.DetalleScreen
 import com.example.appmm_grupo5.ui.screens.EncuestaScreen
@@ -26,6 +27,7 @@ import com.example.appmm_grupo5.ui.screens.PerfilScreen
 import com.example.appmm_grupo5.ui.screens.RecuperarClaveScreen
 import com.example.appmm_grupo5.ui.screens.RegistroScreen
 import com.example.appmm_grupo5.ui.screens.SplashScreen
+import com.example.appmm_grupo5.viewmodel.AccesibilidadViewModel
 import com.example.appmm_grupo5.viewmodel.MainViewModel
 import com.example.appmm_grupo5.viewmodel.PerfilViewModel
 import com.example.appmm_grupo5.viewmodel.RecuperarClaveViewModel
@@ -54,6 +56,9 @@ fun AppNavGraph(
     val sesionViewModel: SesionViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
     // ViewModel del catálogo (filtros y lista de contenidos)
     val catalogoViewModel: CatalogoViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    // Ajustes de accesibilidad: es la misma instancia que usa MainActivity para el tema
+    val accesibilidadViewModel: AccesibilidadViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    val ajustesAccesibilidad by accesibilidadViewModel.ajustes.collectAsState()
     val sesionActiva by sesionViewModel.sesionActiva.collectAsState()
     val correoSesion by sesionViewModel.correo.collectAsState()
     val usuarioId by sesionViewModel.usuarioId.collectAsState()
@@ -220,12 +225,12 @@ fun AppNavGraph(
         }
 
         composable(route = Screen.Perfil.route) {
-            val usuarioActual by sesionViewModel.usuarioActual.collectAsState()
             PerfilScreen(
                 viewModel = viewModel,
                 perfilViewModel = perfilViewModel,
                 correo = correoSesion,
                 onIrAEncuesta = { viewModel.navigateTo(Screen.Encuesta) },
+                onIrAAjustes = { viewModel.navigateTo(Screen.Ajustes) },
                 onCerrarSesion = {
                     sesionViewModel.cerrarSesion()
                     usuarioViewModel.reiniciarFormularios()
@@ -236,7 +241,12 @@ fun AppNavGraph(
                     sesionViewModel.guardarFotoPerfil(origen) { copia ->
                         perfilViewModel.onImagenDeGaleria(copia)
                     }
-                },
+                }
+            )
+        }
+        composable(route = Screen.Ajustes.route) {
+            val usuarioActual by sesionViewModel.usuarioActual.collectAsState()
+            AjustesScreen(
                 nombreUsuario = usuarioActual?.nombre ?: "",
                 telefonoUsuario = usuarioActual?.telefono ?: "",
                 onActualizarCuenta = { nombre, telefono, clave, resultado ->
@@ -250,7 +260,12 @@ fun AppNavGraph(
                         }
                         resultado(r)
                     }
-                }
+                },
+                ajustesAccesibilidad = ajustesAccesibilidad,
+                onCambiarEscalaTexto = accesibilidadViewModel::cambiarEscala,
+                onCambiarAltoContraste = accesibilidadViewModel::cambiarAltoContraste,
+                onRestablecerAccesibilidad = accesibilidadViewModel::restablecer,
+                onVolver = { viewModel.navigateBack() }
             )
         }
         composable(route = Screen.Encuesta.route) {

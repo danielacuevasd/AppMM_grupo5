@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Store
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -57,11 +58,9 @@ import androidx.compose.ui.unit.dp
 import com.example.appmm_grupo5.model.OpcionesPerfil
 import com.example.appmm_grupo5.model.PerfilUiState
 import com.example.appmm_grupo5.navigation.Screen
-import com.example.appmm_grupo5.repository.ResultadoUsuario
 import com.example.appmm_grupo5.ui.components.BarraNavegacion
 import com.example.appmm_grupo5.ui.components.BotonPrincipal
 import com.example.appmm_grupo5.ui.components.CampoTexto
-import com.example.appmm_grupo5.ui.components.CuentaUsuario
 import com.example.appmm_grupo5.ui.components.DialogoErrores
 import com.example.appmm_grupo5.ui.components.OpcionesRadio
 import com.example.appmm_grupo5.ui.theme.AppMM_grupo5Theme
@@ -69,7 +68,8 @@ import com.example.appmm_grupo5.viewmodel.MainViewModel
 import com.example.appmm_grupo5.viewmodel.PerfilViewModel
 import kotlinx.coroutines.launch
 
-// Pantalla de Perfil. No tiene reglas: pide al ViewModel que valide y reaccione al resultado
+// Pantalla de Perfil del negocio. No tiene reglas: pide al ViewModel que valide y reaccione al resultado.
+// La cuenta y la accesibilidad están en la pantalla de Ajustes.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PerfilScreen(
@@ -77,13 +77,10 @@ fun PerfilScreen(
     perfilViewModel: PerfilViewModel,
     correo: String? = null,
     onIrAEncuesta: () -> Unit = {},
+    onIrAAjustes: () -> Unit = {},
     onCerrarSesion: () -> Unit = {},
     onGuardar: (PerfilUiState) -> Unit = {},
-    onFotoElegida: (Uri) -> Unit = {},
-    nombreUsuario: String = "",
-    telefonoUsuario: String = "",
-    onActualizarCuenta: (String, String, String?, (ResultadoUsuario) -> Unit) -> Unit = { _, _, _, _ -> },
-    onEliminarCuenta: ((ResultadoUsuario) -> Unit) -> Unit = {}
+    onFotoElegida: (Uri) -> Unit = {}
 ) {
     val perfil by perfilViewModel.perfil.collectAsState()
     var mostrarErrores by remember { mutableStateOf(false) }
@@ -259,6 +256,18 @@ fun PerfilScreen(
                     Text("Completar encuesta de intereses")
                 }
 
+                // Mi cuenta y accesibilidad
+                OutlinedButton(
+                    onClick = onIrAAjustes,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                ) {
+                    Icon(Icons.Filled.Settings, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Ajustes: cuenta y accesibilidad")
+                }
+
                 OutlinedButton(
                     onClick = onCerrarSesion,
                     modifier = Modifier
@@ -267,15 +276,6 @@ fun PerfilScreen(
                 ) {
                     Text("Cerrar sesión")
                 }
-
-                // Editar y eliminar la cuenta (se guarda en ms-usuarios)
-                CuentaUsuario(
-                    nombre = nombreUsuario,
-                    telefono = telefonoUsuario,
-                    onActualizar = onActualizarCuenta,
-                    onEliminar = onEliminarCuenta,
-                    onMensaje = { mensaje -> scope.launch { snackbarHostState.showSnackbar(mensaje) } }
-                )
             }
         }
     }

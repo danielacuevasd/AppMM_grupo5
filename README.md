@@ -36,7 +36,7 @@ La entrega está formada por tres partes que se comunican con **Retrofit**:
 ## Funcionalidades
 
 1. **Sesión de usuario (ms-usuarios):** registro e ingreso con validación por campo en tiempo real. La clave se guarda como hash SHA-256 en el servidor y la sesión persiste con DataStore. Si el servidor responde que el usuario ya no existe, la sesión se cierra.
-2. **CRUD de la cuenta desde la app:** crear (registro), ver (sesión), **editar** (nombre, celular y clave opcional) y **eliminar** la cuenta, desde la pantalla Perfil.
+2. **CRUD de la cuenta desde la app:** crear (registro), ver (sesión), **editar** (nombre, celular y clave opcional) y **eliminar** la cuenta, desde la pantalla Perfil en ajustes.
 3. **Perfil del negocio:** nombre, RUT de la empresa (con dígito verificador), tipo de negocio, cantidad de personas y dirección. Foto de perfil desde la cámara o la galería.
 4. **Encuesta de intereses:** intereses, objetivo y preferencia de recibir novedades.
 5. **Catálogo (ms-catalogo), pantalla Aprender:** recetas, cursos y videos con filtros por tipo y por categoría, y un filtro "Guardados".
@@ -46,6 +46,7 @@ La entrega está formada por tres partes que se comunican con **Retrofit**:
 9. **Manejo de errores de red:** mensajes claros cuando no hay conexión o el servidor no responde (con botón "Reintentar" donde corresponde).
 10. **Diseño adaptable y animaciones:** tres disposiciones de la Home (teléfono, tablet mediana y expandida) con `WindowSizeClass`, barra de navegación inferior y animaciones en el splash, las transiciones y los formularios.
 11. **Recuperación de clave:** desde el Login, "¿Olvidaste tu clave?" abre una pantalla en tres pasos (correo, código de verificación con clave nueva, confirmación) con validación por campo. Es de demostración: el código se muestra en pantalla en vez de enviarse por correo.
+12. **Ajustes (cuenta y accesibilidad):** desde Perfil, el botón "Ajustes" abre una pantalla con "Mi cuenta" (editar datos y eliminar la cuenta) y "Accesibilidad para público +50" (tamaño de letra Normal, Grande o Muy grande, y alto contraste). Los ajustes de accesibilidad se guardan en DataStore y se aplican a toda la app desde el tema. Son por teléfono, no por usuario.
 
 ## Recursos nativos
 
