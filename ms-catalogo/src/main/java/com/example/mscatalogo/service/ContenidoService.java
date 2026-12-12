@@ -3,12 +3,14 @@ package com.example.mscatalogo.service;
 import com.example.mscatalogo.dto.ContenidoRequest;
 import com.example.mscatalogo.dto.ContenidoResponse;
 import com.example.mscatalogo.model.Contenido;
+import com.example.mscatalogo.model.Rol;
 import com.example.mscatalogo.repository.ContenidoRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 @Service
 public class ContenidoService {
@@ -29,7 +31,9 @@ public class ContenidoService {
         return aRespuesta(buscar(id));
     }
 
-    public ContenidoResponse crear(ContenidoRequest datos) {
+    // 403 si el rol no puede crear
+    public ContenidoResponse crear(String rol, ContenidoRequest datos) {
+        exigirPermiso(rol, Rol::puedeCrear, "crear");
         Contenido nuevo = new Contenido(
                 datos.tipo().trim(),
                 datos.titulo().trim(),
@@ -40,7 +44,9 @@ public class ContenidoService {
         return aRespuesta(repositorio.save(nuevo));
     }
 
-    public ContenidoResponse actualizar(Long id, ContenidoRequest datos) {
+    // 403 si el rol no puede editar; 404 si el contenido no existe
+    public ContenidoResponse actualizar(String rol, Long id, ContenidoRequest datos) {
+        exigirPermiso(rol, Rol::puedeEditar, "editar");
         Contenido contenido = buscar(id);
         contenido.setTipo(datos.tipo().trim());
         contenido.setTitulo(datos.titulo().trim());
@@ -51,11 +57,21 @@ public class ContenidoService {
         return aRespuesta(repositorio.save(contenido));
     }
 
-    public void eliminar(Long id) {
+    // 403 si el rol no puede eliminar; 404 si el contenido no existe
+    public void eliminar(String rol, Long id) {
+        exigirPermiso(rol, Rol::puedeEliminar, "eliminar");
         if (!repositorio.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Contenido no encontrado");
         }
         repositorio.deleteById(id);
+    }
+
+    // Sin cabecera, con un rol desconocido o sin permiso: 403
+    private void exigirPermiso(String rolCabecera, Predicate<Rol> permiso, String accion) {
+        boolean permitido = Rol.desde(rolCabecera).map(permiso::test).orElse(false);
+        if (!permitido) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Tu rol no permite " + accion + " contenidos");
+        }
     }
 
     private Contenido buscar(Long id) {

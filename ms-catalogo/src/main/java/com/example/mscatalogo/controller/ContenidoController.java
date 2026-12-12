@@ -32,19 +32,27 @@ public class ContenidoController {
         return servicio.obtener(id);
     }
 
+    // Crear, editar y eliminar dependen del rol que la app envía en la cabecera X-Rol
     @PostMapping
-    public ResponseEntity<ContenidoResponse> crear(@Valid @RequestBody ContenidoRequest datos) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(servicio.crear(datos));
+    public ResponseEntity<ContenidoResponse> crear(
+            @RequestHeader(value = "X-Rol", required = false) String rol,
+            @Valid @RequestBody ContenidoRequest datos) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(servicio.crear(rol, datos));
     }
 
     @PutMapping("/{id}")
-    public ContenidoResponse actualizar(@PathVariable Long id, @Valid @RequestBody ContenidoRequest datos) {
-        return servicio.actualizar(id, datos);
+    public ContenidoResponse actualizar(
+            @RequestHeader(value = "X-Rol", required = false) String rol,
+            @PathVariable Long id,
+            @Valid @RequestBody ContenidoRequest datos) {
+        return servicio.actualizar(rol, id, datos);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
-        servicio.eliminar(id);
+    public ResponseEntity<Void> eliminar(
+            @RequestHeader(value = "X-Rol", required = false) String rol,
+            @PathVariable Long id) {
+        servicio.eliminar(rol, id);
         return ResponseEntity.noContent().build();
     }
 }

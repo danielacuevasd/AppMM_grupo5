@@ -75,9 +75,9 @@ Las respuestas nunca incluyen la clave. Base de datos: `jdbc:h2:file:./data/usua
 |---|---|---|---|
 | GET | `/api/contenidos?tipo=&categoria=` | Listar contenidos (filtros opcionales) | 200 |
 | GET | `/api/contenidos/{id}` | Obtener un contenido | 200, 404 |
-| POST | `/api/contenidos` | Crear contenido | 201, 400 |
-| PUT | `/api/contenidos/{id}` | Editar contenido | 200, 400, 404 |
-| DELETE | `/api/contenidos/{id}` | Eliminar contenido | 204, 404 |
+| POST | `/api/contenidos` | Crear contenido. Exige la cabecera `X-Rol` con `CHEF` o `MARKETING` | 201, 400, 403 (rol sin permiso o sin cabecera) |
+| PUT | `/api/contenidos/{id}` | Editar contenido. Exige `X-Rol`: `CHEF` o `MARKETING` | 200, 400, 403, 404 |
+| DELETE | `/api/contenidos/{id}` | Eliminar contenido. Exige `X-Rol`: `MARKETING` | 204, 403, 404 |
 | GET | `/api/favoritos/usuario/{usuarioId}` | Contenidos favoritos de un usuario | 200 |
 | POST | `/api/favoritos` | Agregar favorito. Body: `usuarioId`, `contenidoId` | 201, 404 |
 | DELETE | `/api/favoritos?usuarioId=&contenidoId=` | Quitar favorito | 204, 404 |
@@ -234,7 +234,7 @@ Debe responder `Verifies` y mostrar el certificado `CN=Master Martini Grupo 5`.
 
 - Los datos y contenidos son ficticios. Los microservicios corren en el computador y la app se prueba en el emulador.
 - La clave se guarda con SHA-256 sin sal en el servidor; en un producto real se usaría un algoritmo para claves (bcrypt o Argon2) y se protegería la API con autenticación.
-- Los roles (`CLIENTE`, `CHEF`, `MARKETING`, `VENTAS`) se envían en la cabecera `X-Rol` y el servidor confía en ella. Es una solución de MVP; en un producto real el rol saldría de un token firmado (JWT).
+- Los roles (`CLIENTE`, `CHEF`, `MARKETING`, `VENTAS`) se envían en la cabecera `X-Rol` y los servidores confían en ella (`ms-usuarios` para el listado de usuarios y `ms-catalogo` para crear, editar y eliminar contenidos). Es una solución de MVP; en un producto real el rol saldría de un token firmado (JWT).
 - El rol se elige al registrarse y no se puede cambiar desde la edición de perfil.
 - La app usa HTTP (`usesCleartextTraffic`) porque los servicios son locales; en producción serían HTTPS.
 - Los favoritos no verifican contra `ms-usuarios` que el usuario exista: se mantuvo cada microservicio independiente.
