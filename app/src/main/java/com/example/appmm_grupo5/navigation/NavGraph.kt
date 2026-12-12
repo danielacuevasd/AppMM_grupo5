@@ -23,10 +23,12 @@ import com.example.appmm_grupo5.ui.screens.EncuestaScreen
 import com.example.appmm_grupo5.ui.screens.HomeScreenAdaptable
 import com.example.appmm_grupo5.ui.screens.LoginScreen
 import com.example.appmm_grupo5.ui.screens.PerfilScreen
+import com.example.appmm_grupo5.ui.screens.RecuperarClaveScreen
 import com.example.appmm_grupo5.ui.screens.RegistroScreen
 import com.example.appmm_grupo5.ui.screens.SplashScreen
 import com.example.appmm_grupo5.viewmodel.MainViewModel
 import com.example.appmm_grupo5.viewmodel.PerfilViewModel
+import com.example.appmm_grupo5.viewmodel.RecuperarClaveViewModel
 import com.example.appmm_grupo5.viewmodel.UsuarioViewModel
 import com.example.appmm_grupo5.viewmodel.CatalogoViewModel
 import kotlinx.coroutines.flow.collectLatest
@@ -151,10 +153,20 @@ fun AppNavGraph(
                     viewModel.navigateTo(Screen.Inicio, popUpTo = Screen.Login, inclusive = true)
                 },
                 onIrARegistro = { viewModel.navigateTo(Screen.Registro, singleTop = true) },
+                onOlvideClave = { viewModel.navigateTo(Screen.RecuperarClave, singleTop = true) },
                 onIngresar = { resultado ->
                     val login = usuarioViewModel.login.value
                     sesionViewModel.ingresar(login.correo, login.clave, resultado)
                 }
+            )
+        }
+        composable(route = Screen.RecuperarClave.route) {
+            // Un ViewModel nuevo cada vez que se entra, así el formulario parte limpio
+            val recuperarClaveViewModel: RecuperarClaveViewModel =
+                androidx.lifecycle.viewmodel.compose.viewModel()
+            RecuperarClaveScreen(
+                viewModel = recuperarClaveViewModel,
+                onVolver = { viewModel.navigateBack() }
             )
         }
         composable(route = Screen.Registro.route) {

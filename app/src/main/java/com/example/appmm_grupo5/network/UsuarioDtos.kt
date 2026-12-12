@@ -23,3 +23,11 @@ data class UsuarioResponse(
     val correo: String,
     val telefono: String
 )
+
+// Recuperación de clave: paso 1 (pedir código) y paso 2 (guardar la clave nueva)
+data class RecuperarRequest(val correo: String)
+
+// codigoDemo existe porque el MVP no envía correos
+data class RecuperarResponse(val mensaje: String, val codigoDemo: String)
+
+data class RestablecerRequest(val correo: String, val codigo: String, val clave: String)

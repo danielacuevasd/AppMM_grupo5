@@ -45,6 +45,7 @@ La entrega está formada por tres partes que se comunican con **Retrofit**:
 8. **Notificaciones locales:** al guardar la encuesta con "Recibir novedades" activo, la app avisa de un contenido según los intereses elegidos.
 9. **Manejo de errores de red:** mensajes claros cuando no hay conexión o el servidor no responde (con botón "Reintentar" donde corresponde).
 10. **Diseño adaptable y animaciones:** tres disposiciones de la Home (teléfono, tablet mediana y expandida) con `WindowSizeClass`, barra de navegación inferior y animaciones en el splash, las transiciones y los formularios.
+11. **Recuperación de clave:** desde el Login, "¿Olvidaste tu clave?" abre una pantalla en tres pasos (correo, código de verificación con clave nueva, confirmación) con validación por campo. Es de demostración: el código se muestra en pantalla en vez de enviarse por correo.
 
 ## Recursos nativos
 

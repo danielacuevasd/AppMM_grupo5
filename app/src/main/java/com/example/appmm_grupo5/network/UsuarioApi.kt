@@ -16,6 +16,12 @@ interface UsuarioApi {
     @POST("api/usuarios/login")
     suspend fun login(@Body datos: LoginRequest): Response<UsuarioResponse>
 
+    @POST("api/usuarios/recuperar")
+    suspend fun recuperar(@Body datos: RecuperarRequest): Response<RecuperarResponse>
+
+    @POST("api/usuarios/restablecer")
+    suspend fun restablecer(@Body datos: RestablecerRequest): Response<Unit>
+
     @GET("api/usuarios/{id}")
     suspend fun obtener(@Path("id") id: Long): Response<UsuarioResponse>
 

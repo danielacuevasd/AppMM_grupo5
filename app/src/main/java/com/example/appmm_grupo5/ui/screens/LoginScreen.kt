@@ -45,6 +45,7 @@ fun LoginScreen(
     viewModel: UsuarioViewModel,
     onLoginExitoso: () -> Unit,
     onIrARegistro: () -> Unit,
+    onOlvideClave: () -> Unit = {},
     onIngresar: ((ResultadoUsuario) -> Unit) -> Unit =
         { resultado -> resultado(ResultadoUsuario.Exito(Usuario(0, "", "", ""))) }
 ) {
@@ -109,6 +110,9 @@ fun LoginScreen(
                     }
                 }
             )
+            TextButton(onClick = onOlvideClave) {
+                Text("¿Olvidaste tu clave?")
+            }
             TextButton(onClick = onIrARegistro) {
                 Text("¿No tienes cuenta? Regístrate")
             }
