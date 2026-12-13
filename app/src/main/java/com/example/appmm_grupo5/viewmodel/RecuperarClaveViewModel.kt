@@ -75,9 +75,9 @@ class RecuperarClaveViewModel(
                         cargando = false,
                         errores = actual.errores.copy(correo = "No existe una cuenta con ese correo")
                     )
-                    ResultadoRecuperacion.ErrorRed -> actual.copy(
+                    is ResultadoRecuperacion.ErrorRed -> actual.copy(
                         cargando = false,
-                        errores = actual.errores.copy(correo = "No se pudo conectar con el servidor")
+                        errores = actual.errores.copy(correo = resultado.falla.mensaje("ms-usuarios"))
                     )
                     else -> actual.copy(
                         cargando = false,
@@ -113,9 +113,9 @@ class RecuperarClaveViewModel(
                         cargando = false,
                         errores = ahora.errores.copy(codigo = "No existe una cuenta con ese correo")
                     )
-                    ResultadoRecuperacion.ErrorRed -> ahora.copy(
+                    is ResultadoRecuperacion.ErrorRed -> ahora.copy(
                         cargando = false,
-                        errores = ahora.errores.copy(codigo = "No se pudo conectar con el servidor")
+                        errores = ahora.errores.copy(codigo = resultado.falla.mensaje("ms-usuarios"))
                     )
                     else -> ahora.copy(
                         cargando = false,

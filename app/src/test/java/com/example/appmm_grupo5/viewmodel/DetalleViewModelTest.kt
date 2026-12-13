@@ -79,7 +79,7 @@ class DetalleViewModelTest {
     @Test
     fun cargar_si_falla_la_lista_de_favoritos_no_marca_favorito() {
         coEvery { repositorio.buscarPorId(1) } returns ResultadoCatalogo.Exito(sables)
-        coEvery { repositorio.favoritos(7) } returns ResultadoCatalogo.ErrorRed
+        coEvery { repositorio.favoritos(7) } returns ResultadoCatalogo.ErrorRed()
         vm.cargar(1, 7)
         assertEquals(sables, vm.contenido.value)
         assertFalse(vm.esFavorito.value)
@@ -96,15 +96,15 @@ class DetalleViewModelTest {
 
     @Test
     fun cargar_sin_internet_muestra_el_mensaje_de_error() {
-        coEvery { repositorio.buscarPorId(1) } returns ResultadoCatalogo.ErrorRed
+        coEvery { repositorio.buscarPorId(1) } returns ResultadoCatalogo.ErrorRed()
         vm.cargar(1, 7)
         assertNull(vm.contenido.value)
-        assertEquals(ResultadoCatalogo.ErrorRed.mensajeError(), vm.error.value)
+        assertEquals(ResultadoCatalogo.ErrorRed().mensajeError(), vm.error.value)
     }
 
     @Test
     fun reintentar_despues_de_un_error_limpia_el_error() {
-        coEvery { repositorio.buscarPorId(1) } returns ResultadoCatalogo.ErrorRed
+        coEvery { repositorio.buscarPorId(1) } returns ResultadoCatalogo.ErrorRed()
         vm.cargar(1, 7)
         coEvery { repositorio.buscarPorId(1) } returns ResultadoCatalogo.Exito(sables)
         coEvery { repositorio.favoritos(7) } returns ResultadoCatalogo.Exito(emptyList())
@@ -154,11 +154,11 @@ class DetalleViewModelTest {
     fun si_falla_la_red_al_guardar_no_cambia_el_favorito_y_muestra_el_error() {
         coEvery { repositorio.buscarPorId(1) } returns ResultadoCatalogo.Exito(sables)
         coEvery { repositorio.favoritos(7) } returns ResultadoCatalogo.Exito(emptyList())
-        coEvery { repositorio.cambiarFavorito(any(), any(), any()) } returns ResultadoCatalogo.ErrorRed
+        coEvery { repositorio.cambiarFavorito(any(), any(), any()) } returns ResultadoCatalogo.ErrorRed()
         vm.cargar(1, 7)
         vm.cambiarFavorito()
         assertFalse(vm.esFavorito.value)
-        assertEquals(ResultadoCatalogo.ErrorRed.mensajeError(), vm.mensaje.value)
+        assertEquals(ResultadoCatalogo.ErrorRed().mensajeError(), vm.mensaje.value)
     }
 
     @Test

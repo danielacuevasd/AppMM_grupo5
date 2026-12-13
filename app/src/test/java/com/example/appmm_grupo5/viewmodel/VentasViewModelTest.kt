@@ -21,6 +21,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import com.example.appmm_grupo5.repository.FallaRed
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class VentasViewModelTest {
@@ -102,7 +103,7 @@ class VentasViewModelTest {
 
     @Test
     fun sin_conexion_muestra_error_y_reintentar_vuelve_a_cargar() {
-        coEvery { repositorio.listarPorRol(any(), any()) } returns ResultadoListaUsuarios.ErrorRed
+        coEvery { repositorio.listarPorRol(any(), any()) } returns ResultadoListaUsuarios.ErrorRed()
         val vm = VentasViewModel(repositorio)
         vm.fijarSolicitante(vendedora)
         assertEquals("No hay conexión con el servidor. Revisa que ms-usuarios esté encendido", vm.estado.value.error)
@@ -144,5 +145,16 @@ class VentasViewModelTest {
         vm.fijarSolicitante(vendedora)
 
         coVerify(exactly = 1) { repositorio.listarPorRol(any(), any()) }
+    }
+
+    @Test
+    fun timeout_muestra_su_propio_mensaje() {
+        coEvery { repositorio.listarPorRol(any(), any()) } returns
+            ResultadoListaUsuarios.ErrorRed(FallaRed.TiempoAgotado)
+        val vm = VentasViewModel(repositorio)
+
+        vm.fijarSolicitante(vendedora)
+
+        assertEquals("ms-usuarios tardó demasiado en responder. Intenta de nuevo", vm.estado.value.error)
     }
 }

@@ -160,6 +160,8 @@ fun RegistroScreen(
                                         }
                                     }
                                     ResultadoUsuario.CorreoRepetido -> viewModel.correoYaRegistrado()
+                                    is ResultadoUsuario.ErrorRed ->
+                                        viewModel.errorDeConexionRegistro(resultado.falla.mensaje("ms-usuarios"))
                                     else -> viewModel.errorDeConexionRegistro()
                                 }
                             }

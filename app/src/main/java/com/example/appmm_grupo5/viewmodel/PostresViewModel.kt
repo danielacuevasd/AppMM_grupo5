@@ -44,8 +44,8 @@ class PostresViewModel(
             when (val resultado = repositorio.obtenerPostres()) {
                 is ResultadoApi.Exito ->
                     _estado.update { it.copy(cargando = false, postres = resultado.datos) }
-                ResultadoApi.ErrorRed ->
-                    _estado.update { it.copy(cargando = false, error = "No hay conexión a internet. Intenta de nuevo.") }
+                is ResultadoApi.ErrorRed ->
+                    _estado.update { it.copy(cargando = false, error = resultado.falla.mensaje("TheMealDB")) }
                 else ->
                     _estado.update { it.copy(cargando = false, error = "El servicio de postres no respondió correctamente.") }
             }
@@ -61,8 +61,8 @@ class PostresViewModel(
             when (val resultado = repositorio.obtenerDetalle(postre.id)) {
                 is ResultadoApi.Exito ->
                     _estado.update { it.copy(detalle = resultado.datos, cargandoDetalle = false) }
-                ResultadoApi.ErrorRed ->
-                    _estado.update { it.copy(cargandoDetalle = false, errorDetalle = "No hay conexión a internet.") }
+                is ResultadoApi.ErrorRed ->
+                    _estado.update { it.copy(cargandoDetalle = false, errorDetalle = resultado.falla.mensaje("TheMealDB")) }
                 else ->
                     _estado.update { it.copy(cargandoDetalle = false, errorDetalle = "No se pudo cargar el detalle.") }
             }

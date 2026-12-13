@@ -15,6 +15,8 @@ import org.junit.Before
 import org.junit.Test
 import retrofit2.Response
 import java.io.IOException
+import java.net.UnknownHostException
+import java.net.SocketTimeoutException
 
 class RecuperacionRepositoryTest {
 
@@ -51,7 +53,7 @@ class RecuperacionRepositoryTest {
     @Test
     fun solicitar_sin_conexion_devuelve_ErrorRed() = runTest {
         coEvery { api.recuperar(any()) } throws IOException("sin red")
-        assertEquals(ResultadoRecuperacion.ErrorRed, repositorio.solicitarCodigo("camila@negocio.cl"))
+        assertEquals(ResultadoRecuperacion.ErrorRed(), repositorio.solicitarCodigo("camila@negocio.cl"))
     }
 
     @Test
@@ -94,7 +96,25 @@ class RecuperacionRepositoryTest {
     fun restablecer_sin_conexion_devuelve_ErrorRed() = runTest {
         coEvery { api.restablecer(any()) } throws IOException("sin red")
         assertEquals(
-            ResultadoRecuperacion.ErrorRed,
+            ResultadoRecuperacion.ErrorRed(),
+            repositorio.restablecerClave("camila@negocio.cl", "123456", "clave1234")
+        )
+    }
+
+    @Test
+    fun solicitar_sin_dns_devuelve_SinInternet() = runTest {
+        coEvery { api.recuperar(any()) } throws UnknownHostException("10.0.2.2")
+        assertEquals(
+            ResultadoRecuperacion.ErrorRed(FallaRed.SinInternet),
+            repositorio.solicitarCodigo("camila@negocio.cl")
+        )
+    }
+
+    @Test
+    fun restablecer_con_timeout_devuelve_TiempoAgotado() = runTest {
+        coEvery { api.restablecer(any()) } throws SocketTimeoutException("timeout")
+        assertEquals(
+            ResultadoRecuperacion.ErrorRed(FallaRed.TiempoAgotado),
             repositorio.restablecerClave("camila@negocio.cl", "123456", "clave1234")
         )
     }

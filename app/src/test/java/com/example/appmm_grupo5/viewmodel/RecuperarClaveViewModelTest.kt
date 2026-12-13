@@ -82,11 +82,11 @@ class RecuperarClaveViewModelTest {
 
     @Test
     fun sin_conexion_muestra_mensaje_de_conexion() {
-        coEvery { repositorio.solicitarCodigo(any()) } returns ResultadoRecuperacion.ErrorRed
+        coEvery { repositorio.solicitarCodigo(any()) } returns ResultadoRecuperacion.ErrorRed()
         vm.onCorreoChange("camila@negocio.cl")
         vm.solicitarCodigo()
 
-        assertEquals("No se pudo conectar con el servidor", vm.estado.value.errores.correo)
+        assertEquals("No hay conexión con el servidor. Revisa que ms-usuarios esté encendido", vm.estado.value.errores.correo)
     }
 
     @Test

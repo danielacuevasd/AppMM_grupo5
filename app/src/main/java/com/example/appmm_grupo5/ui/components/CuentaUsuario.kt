@@ -114,8 +114,8 @@ fun CuentaUsuario(
                                     mostrarEditar = false
                                     onMensaje("Cuenta actualizada")
                                 }
-                                ResultadoUsuario.ErrorRed ->
-                                    onMensaje("No se pudo conectar con el servidor")
+                                is ResultadoUsuario.ErrorRed ->
+                                    onMensaje(resultado.falla.mensaje("ms-usuarios"))
                                 else -> onMensaje("No se pudo actualizar la cuenta")
                             }
                         }
@@ -140,8 +140,8 @@ fun CuentaUsuario(
                         // Si se eliminó, la navegación al login la hace el NavGraph
                         when (resultado) {
                             ResultadoUsuario.Eliminado -> Unit
-                            ResultadoUsuario.ErrorRed ->
-                                onMensaje("No se pudo conectar con el servidor")
+                            is ResultadoUsuario.ErrorRed ->
+                                onMensaje(resultado.falla.mensaje("ms-usuarios"))
                             else -> onMensaje("No se pudo eliminar la cuenta")
                         }
                     }

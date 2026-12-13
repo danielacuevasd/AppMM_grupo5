@@ -21,6 +21,8 @@ import org.junit.Before
 import org.junit.Test
 import retrofit2.Response
 import java.io.IOException
+import java.net.UnknownHostException
+import java.net.SocketTimeoutException
 
 class UsuarioRepositoryTest {
 
@@ -128,7 +130,7 @@ class UsuarioRepositoryTest {
     @Test
     fun listar_sin_red_devuelve_ErrorRed() = runTest {
         coEvery { api.listar(any(), any()) } throws IOException("sin red")
-        assertEquals(ResultadoListaUsuarios.ErrorRed, repositorio.listarPorRol(Rol.VENTAS, null))
+        assertEquals(ResultadoListaUsuarios.ErrorRed(), repositorio.listarPorRol(Rol.VENTAS, null))
     }
 
     @Test
@@ -166,7 +168,7 @@ class UsuarioRepositoryTest {
     @Test
     fun sin_conexion_devuelve_ErrorRed() = runTest {
         coEvery { api.login(any()) } throws IOException("sin red")
-        assertEquals(ResultadoUsuario.ErrorRed, repositorio.iniciarSesion("a@b.cl", "clave1234"))
+        assertEquals(ResultadoUsuario.ErrorRed(), repositorio.iniciarSesion("a@b.cl", "clave1234"))
     }
 
     @Test
@@ -197,6 +199,21 @@ class UsuarioRepositoryTest {
     @Test
     fun eliminar_sin_conexion_devuelve_ErrorRed() = runTest {
         coEvery { api.eliminar(any()) } throws IOException("sin red")
-        assertEquals(ResultadoUsuario.ErrorRed, repositorio.eliminar(1L))
+        assertEquals(ResultadoUsuario.ErrorRed(), repositorio.eliminar(1L))
+    }
+
+    @Test
+    fun login_con_timeout_devuelve_TiempoAgotado() = runTest {
+        coEvery { api.login(any()) } throws SocketTimeoutException("timeout")
+        assertEquals(
+            ResultadoUsuario.ErrorRed(FallaRed.TiempoAgotado),
+            repositorio.iniciarSesion("camila@negocio.cl", "clave1234")
+        )
+    }
+
+    @Test
+    fun eliminar_sin_dns_devuelve_SinInternet() = runTest {
+        coEvery { api.eliminar(any()) } throws UnknownHostException("10.0.2.2")
+        assertEquals(ResultadoUsuario.ErrorRed(FallaRed.SinInternet), repositorio.eliminar(1L))
     }
 }

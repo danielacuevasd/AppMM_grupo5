@@ -5,19 +5,18 @@ import com.example.appmm_grupo5.network.CatalogoApi
 import com.example.appmm_grupo5.network.ContenidoResponse
 import com.example.appmm_grupo5.network.FavoritoRequest
 import retrofit2.Response
-import java.io.IOException
 
 sealed class ResultadoCatalogo<out T> {
     data class Exito<out T>(val datos: T) : ResultadoCatalogo<T>()
     object NoEncontrado : ResultadoCatalogo<Nothing>()
-    object ErrorRed : ResultadoCatalogo<Nothing>()
+    data class ErrorRed(val falla: FallaRed = FallaRed.SinConexion) : ResultadoCatalogo<Nothing>()
     object ErrorServidor : ResultadoCatalogo<Nothing>()
 }
 
 fun ResultadoCatalogo<*>.mensajeError(): String? = when (this) {
     is ResultadoCatalogo.Exito -> null
     ResultadoCatalogo.NoEncontrado -> "No se encontró el contenido"
-    ResultadoCatalogo.ErrorRed -> "No hay conexión con el servidor. Revisa que ms-catalogo esté encendido"
+    is ResultadoCatalogo.ErrorRed -> falla.mensaje("ms-catalogo")
     ResultadoCatalogo.ErrorServidor -> "El servidor tuvo un problema. Intenta de nuevo"
 }
 
@@ -43,7 +42,7 @@ class ContenidoRepository(private val api: CatalogoApi) {
         bloque: suspend () -> Response<R>,
         convertir: (R) -> T
     ): ResultadoCatalogo<T> =
-        try {
+        conManejoDeErrores({ ResultadoCatalogo.ErrorRed(it) }) {
             val respuesta = bloque()
             val cuerpo = respuesta.body()
             when {
@@ -51,20 +50,16 @@ class ContenidoRepository(private val api: CatalogoApi) {
                 respuesta.code() == 404 -> ResultadoCatalogo.NoEncontrado
                 else -> ResultadoCatalogo.ErrorServidor
             }
-        } catch (e: IOException) {
-            ResultadoCatalogo.ErrorRed
         }
 
     private suspend fun llamarSinCuerpo(bloque: suspend () -> Response<Unit>): ResultadoCatalogo<Unit> =
-        try {
+        conManejoDeErrores({ ResultadoCatalogo.ErrorRed(it) }) {
             val respuesta = bloque()
             when {
                 respuesta.isSuccessful -> ResultadoCatalogo.Exito(Unit)
                 respuesta.code() == 404 -> ResultadoCatalogo.Exito(Unit)
                 else -> ResultadoCatalogo.ErrorServidor
             }
-        } catch (e: IOException) {
-            ResultadoCatalogo.ErrorRed
         }
 
     private fun ContenidoResponse.aContenido() =

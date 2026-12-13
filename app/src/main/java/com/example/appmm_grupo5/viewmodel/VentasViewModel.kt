@@ -58,8 +58,8 @@ class VentasViewModel(
                     _estado.update { it.copy(cargando = false, usuarios = resultado.usuarios) }
                 ResultadoListaUsuarios.SinPermiso ->
                     _estado.update { it.copy(cargando = false, usuarios = emptyList(), error = "Tu rol no tiene permiso para ver los usuarios") }
-                ResultadoListaUsuarios.ErrorRed ->
-                    _estado.update { it.copy(cargando = false, error = "No hay conexión con el servidor. Revisa que ms-usuarios esté encendido") }
+                is ResultadoListaUsuarios.ErrorRed ->
+                    _estado.update { it.copy(cargando = false, error = resultado.falla.mensaje("ms-usuarios")) }
                 ResultadoListaUsuarios.ErrorServidor ->
                     _estado.update { it.copy(cargando = false, error = "El servidor no respondió correctamente. Intenta de nuevo") }
             }

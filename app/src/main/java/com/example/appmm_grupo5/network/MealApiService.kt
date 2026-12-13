@@ -1,6 +1,5 @@
 package com.example.appmm_grupo5.network
 
-import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Query
 
@@ -21,9 +20,9 @@ data class MealDto(
 interface MealApiService {
     // Lista de postres: filter.php?c=Dessert
     @GET("filter.php")
-    suspend fun postres(@Query("c") categoria: String): Response<MealListaResponse>
+    suspend fun postres(@Query("c") categoria: String): MealListaResponse
 
     // Detalle de un postre: lookup.php?i={id}
     @GET("lookup.php")
-    suspend fun detalle(@Query("i") id: String): Response<MealListaResponse>
+    suspend fun detalle(@Query("i") id: String): MealListaResponse
 }

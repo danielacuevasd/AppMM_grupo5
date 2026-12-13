@@ -3,7 +3,6 @@ package com.example.appmm_grupo5.repository
 import com.example.appmm_grupo5.network.RecuperarRequest
 import com.example.appmm_grupo5.network.RestablecerRequest
 import com.example.appmm_grupo5.network.UsuarioApi
-import java.io.IOException
 
 // Resultado de cada paso, para que la pantalla sepa qué mensaje mostrar
 sealed class ResultadoRecuperacion {
@@ -11,7 +10,7 @@ sealed class ResultadoRecuperacion {
     object ClaveRestablecida : ResultadoRecuperacion()   // 204
     object CorreoNoRegistrado : ResultadoRecuperacion()  // 404
     object CodigoInvalido : ResultadoRecuperacion()      // 400: incorrecto, vencido o ya usado
-    object ErrorRed : ResultadoRecuperacion()            // sin conexión o servidor apagado
+    data class ErrorRed(val falla: FallaRed = FallaRed.SinConexion) : ResultadoRecuperacion()            // sin conexión o servidor apagado
     object ErrorServidor : ResultadoRecuperacion()       // cualquier otro código
 }
 
@@ -19,7 +18,7 @@ sealed class ResultadoRecuperacion {
 class RecuperacionRepository(private val api: UsuarioApi) {
 
     suspend fun solicitarCodigo(correo: String): ResultadoRecuperacion =
-        try {
+        conManejoDeErrores({ ResultadoRecuperacion.ErrorRed(it) }) {
             val respuesta = api.recuperar(RecuperarRequest(normalizarCorreo(correo)))
             when {
                 respuesta.isSuccessful ->
@@ -28,12 +27,10 @@ class RecuperacionRepository(private val api: UsuarioApi) {
                 respuesta.code() == 404 -> ResultadoRecuperacion.CorreoNoRegistrado
                 else -> ResultadoRecuperacion.ErrorServidor
             }
-        } catch (e: IOException) {
-            ResultadoRecuperacion.ErrorRed
         }
 
     suspend fun restablecerClave(correo: String, codigo: String, clave: String): ResultadoRecuperacion =
-        try {
+        conManejoDeErrores({ ResultadoRecuperacion.ErrorRed(it) }) {
             val respuesta = api.restablecer(RestablecerRequest(normalizarCorreo(correo), codigo.trim(), clave))
             when {
                 respuesta.isSuccessful -> ResultadoRecuperacion.ClaveRestablecida
@@ -41,8 +38,6 @@ class RecuperacionRepository(private val api: UsuarioApi) {
                 respuesta.code() == 400 -> ResultadoRecuperacion.CodigoInvalido
                 else -> ResultadoRecuperacion.ErrorServidor
             }
-        } catch (e: IOException) {
-            ResultadoRecuperacion.ErrorRed
         }
 
     private fun normalizarCorreo(correo: String): String = correo.trim().lowercase()
