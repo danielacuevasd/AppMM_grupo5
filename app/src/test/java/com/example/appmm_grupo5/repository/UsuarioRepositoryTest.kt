@@ -1,5 +1,9 @@
 package com.example.appmm_grupo5.repository
 
+import com.example.appmm_grupo5.model.Cliente
+import com.example.appmm_grupo5.model.Marketing
+import com.example.appmm_grupo5.model.Rol
+import com.example.appmm_grupo5.model.Ventas
 import com.example.appmm_grupo5.network.RegistroRequest
 import com.example.appmm_grupo5.network.UsuarioApi
 import com.example.appmm_grupo5.network.UsuarioResponse
@@ -44,6 +48,48 @@ class UsuarioRepositoryTest {
         assertEquals(1L, (resultado as ResultadoUsuario.Exito).usuario.id)
         assertEquals("camila@negocio.cl", enviado.captured.correo)
         assertEquals("Camila", enviado.captured.nombre)
+    }
+
+    @Test
+    fun registrar_envia_el_rol_y_devuelve_la_subclase_correcta() = runTest {
+        val enviado = slot<RegistroRequest>()
+        coEvery { api.registrar(capture(enviado)) } returns
+            Response.success(201, respuesta.copy(rol = "MARKETING"))
+
+        val resultado = repositorio.registrar("Camila", "camila@negocio.cl", "+56912345678", "clave1234", Rol.MARKETING)
+
+        assertEquals("MARKETING", enviado.captured.rol)
+        assertTrue((resultado as ResultadoUsuario.Exito).usuario is Marketing)
+    }
+
+    @Test
+    fun registrar_sin_rol_envia_CLIENTE() = runTest {
+        val enviado = slot<RegistroRequest>()
+        coEvery { api.registrar(capture(enviado)) } returns Response.success(201, respuesta)
+
+        repositorio.registrar("Camila", "camila@negocio.cl", "+56912345678", "clave1234")
+
+        assertEquals("CLIENTE", enviado.captured.rol)
+    }
+
+    @Test
+    fun login_mapea_el_rol_que_llega_del_servidor() = runTest {
+        coEvery { api.login(any()) } returns Response.success(respuesta.copy(rol = "VENTAS"))
+
+        val resultado = repositorio.iniciarSesion("camila@negocio.cl", "clave1234")
+
+        val usuario = (resultado as ResultadoUsuario.Exito).usuario
+        assertTrue(usuario is Ventas)
+        assertEquals(Rol.VENTAS, usuario.rol)
+    }
+
+    @Test
+    fun respuesta_sin_rol_se_trata_como_cliente() = runTest {
+        coEvery { api.obtener(1L) } returns Response.success(respuesta)
+
+        val resultado = repositorio.buscarPorId(1L)
+
+        assertTrue((resultado as ResultadoUsuario.Exito).usuario is Cliente)
     }
 
     @Test

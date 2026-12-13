@@ -35,6 +35,7 @@ import com.example.appmm_grupo5.viewmodel.UsuarioViewModel
 import com.example.appmm_grupo5.viewmodel.CatalogoViewModel
 import kotlinx.coroutines.flow.collectLatest
 import com.example.appmm_grupo5.repository.ResultadoUsuario
+import com.example.appmm_grupo5.model.Rol
 import com.example.appmm_grupo5.ui.screens.PostresScreen
 import com.example.appmm_grupo5.viewmodel.PostresViewModel
 
@@ -188,6 +189,7 @@ fun AppNavGraph(
                         registro.correo,
                         registro.telefono,
                         registro.clave,
+                        registro.rol ?: Rol.CLIENTE,
                         resultado
                     )
                 }
@@ -225,10 +227,12 @@ fun AppNavGraph(
         }
 
         composable(route = Screen.Perfil.route) {
+            val usuarioActual by sesionViewModel.usuarioActual.collectAsState()
             PerfilScreen(
                 viewModel = viewModel,
                 perfilViewModel = perfilViewModel,
                 correo = correoSesion,
+                usuario = usuarioActual,
                 onIrAEncuesta = { viewModel.navigateTo(Screen.Encuesta) },
                 onIrAAjustes = { viewModel.navigateTo(Screen.Ajustes) },
                 onCerrarSesion = {

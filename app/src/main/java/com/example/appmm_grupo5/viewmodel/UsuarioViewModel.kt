@@ -3,6 +3,7 @@ package com.example.appmm_grupo5.viewmodel
 import androidx.lifecycle.ViewModel
 import com.example.appmm_grupo5.model.FormularioUiState
 import com.example.appmm_grupo5.model.LoginUiState
+import com.example.appmm_grupo5.model.Rol
 import com.example.appmm_grupo5.validation.Validadores
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -54,6 +55,10 @@ class UsuarioViewModel : ViewModel() {
             confirmarClave = valor,
             errores = it.errores.copy(confirmarClave = errorEnVivo(valor, Validadores.confirmarClave(it.clave, valor)))
         )
+    }
+
+    fun onRolChange(rol: Rol) = _registro.update {
+        it.copy(rol = rol, errores = it.errores.copy(rol = null))
     }
 
     fun onTerminosChange(marcado: Boolean) = _registro.update {

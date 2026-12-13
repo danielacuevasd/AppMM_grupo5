@@ -1,5 +1,6 @@
 package com.example.appmm_grupo5.repository
 
+import com.example.appmm_grupo5.model.Rol
 import com.example.appmm_grupo5.model.Usuario
 import com.example.appmm_grupo5.network.ActualizarRequest
 import com.example.appmm_grupo5.network.LoginRequest
@@ -23,9 +24,15 @@ sealed class ResultadoUsuario {
 // Repositorio de usuarios: habla con el microservicio ms-usuarios
 class UsuarioRepository(private val api: UsuarioApi) {
 
-    suspend fun registrar(nombre: String, correo: String, telefono: String, clave: String): ResultadoUsuario =
+    suspend fun registrar(
+        nombre: String,
+        correo: String,
+        telefono: String,
+        clave: String,
+        rol: Rol = Rol.CLIENTE
+    ): ResultadoUsuario =
         llamar {
-            api.registrar(RegistroRequest(nombre.trim(), normalizarCorreo(correo), telefono.trim(), clave))
+            api.registrar(RegistroRequest(nombre.trim(), normalizarCorreo(correo), telefono.trim(), clave, rol.name))
         }
 
     suspend fun iniciarSesion(correo: String, clave: String): ResultadoUsuario =
@@ -66,7 +73,7 @@ class UsuarioRepository(private val api: UsuarioApi) {
             ResultadoUsuario.ErrorRed
         }
 
-    private fun UsuarioResponse.aUsuario() = Usuario(id, nombre, correo, telefono)
+    private fun UsuarioResponse.aUsuario() = Usuario.crear(id, nombre, correo, telefono, Rol.desde(rol))
 
     private fun normalizarCorreo(correo: String): String = correo.trim().lowercase()
 }
