@@ -57,6 +57,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.appmm_grupo5.model.OpcionesPerfil
 import com.example.appmm_grupo5.model.PerfilUiState
+import com.example.appmm_grupo5.model.Usuario
+import com.example.appmm_grupo5.ui.components.TarjetaRol
 import com.example.appmm_grupo5.navigation.Screen
 import com.example.appmm_grupo5.ui.components.BarraNavegacion
 import com.example.appmm_grupo5.ui.components.BotonPrincipal
@@ -76,6 +78,7 @@ fun PerfilScreen(
     viewModel: MainViewModel,
     perfilViewModel: PerfilViewModel,
     correo: String? = null,
+    usuario: Usuario? = null,
     onIrAEncuesta: () -> Unit = {},
     onIrAAjustes: () -> Unit = {},
     onCerrarSesion: () -> Unit = {},
@@ -194,6 +197,9 @@ fun PerfilScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                }
+                if (usuario != null) {
+                    TarjetaRol(usuario = usuario)
                 }
                 CampoTexto(
                     valor = perfil.rutEmpresa,

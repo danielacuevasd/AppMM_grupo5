@@ -1,5 +1,6 @@
 package com.example.appmm_grupo5.viewmodel
 
+import com.example.appmm_grupo5.model.Rol
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -25,8 +26,21 @@ class UsuarioViewModelTest {
         vm.onTelefonoChange("912345678")
         vm.onClaveChange("clave1234")
         vm.onConfirmarClaveChange("clave1234")
+        vm.onRolChange(Rol.CHEF)
         vm.onTerminosChange(true)
         assertTrue(vm.validarRegistro())
+    }
+
+    @Test
+    fun registro_sin_rol_marca_el_error_y_elegirlo_lo_quita() {
+        val vm = UsuarioViewModel()
+        vm.validarRegistro()
+        assertEquals("Elige un rol", vm.registro.value.errores.rol)
+
+        vm.onRolChange(Rol.VENTAS)
+
+        assertNull(vm.registro.value.errores.rol)
+        assertEquals(Rol.VENTAS, vm.registro.value.rol)
     }
 
     @Test

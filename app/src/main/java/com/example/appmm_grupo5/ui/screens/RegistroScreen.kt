@@ -32,13 +32,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.appmm_grupo5.model.Usuario
+import com.example.appmm_grupo5.model.Cliente
+import com.example.appmm_grupo5.model.Rol
 import com.example.appmm_grupo5.repository.ResultadoUsuario
 import com.example.appmm_grupo5.ui.components.AceptarTerminos
 import com.example.appmm_grupo5.ui.components.BotonPrincipal
 import com.example.appmm_grupo5.ui.components.CampoTexto
 import com.example.appmm_grupo5.ui.components.DialogoErrores
 import com.example.appmm_grupo5.ui.components.MensajeExito
+import com.example.appmm_grupo5.ui.components.OpcionesRadio
 import com.example.appmm_grupo5.ui.theme.AppMM_grupo5Theme
 import com.example.appmm_grupo5.viewmodel.UsuarioViewModel
 import kotlinx.coroutines.delay
@@ -53,7 +55,7 @@ fun RegistroScreen(
     onRegistroExitoso: () -> Unit,
     onVolver: () -> Unit,
     onRegistrar: ((ResultadoUsuario) -> Unit) -> Unit =
-        { resultado -> resultado(ResultadoUsuario.Exito(Usuario(0, "", "", ""))) }
+        { resultado -> resultado(ResultadoUsuario.Exito(Cliente(0, "", "", ""))) }
 ) {
     val estado by viewModel.registro.collectAsState()
     var mostrarDialogo by remember { mutableStateOf(false) }
@@ -129,6 +131,13 @@ fun RegistroScreen(
                     iconoInicial = Icons.Filled.Lock,
                     esClave = true,
                     error = estado.errores.confirmarClave
+                )
+                OpcionesRadio(
+                    titulo = "Tu rol en Master Martini",
+                    opciones = Rol.entries.map { it.etiqueta },
+                    seleccionada = estado.rol?.etiqueta ?: "",
+                    onSeleccion = { etiqueta -> Rol.desdeEtiqueta(etiqueta)?.let(viewModel::onRolChange) },
+                    error = estado.errores.rol
                 )
                 AceptarTerminos(
                     aceptado = estado.aceptaTerminos,

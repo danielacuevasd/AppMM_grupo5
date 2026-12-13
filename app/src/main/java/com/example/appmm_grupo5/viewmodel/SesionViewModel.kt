@@ -8,6 +8,7 @@ import com.example.appmm_grupo5.data.AppDatabase
 import com.example.appmm_grupo5.data.SesionDataStore
 import com.example.appmm_grupo5.model.EncuestaUiState
 import com.example.appmm_grupo5.model.PerfilUiState
+import com.example.appmm_grupo5.model.Rol
 import com.example.appmm_grupo5.model.Usuario
 import com.example.appmm_grupo5.network.UsuarioRetrofit
 import com.example.appmm_grupo5.repository.PerfilRepository
@@ -97,10 +98,11 @@ class SesionViewModel @JvmOverloads constructor(
         correo: String,
         telefono: String,
         clave: String,
+        rol: Rol = Rol.CLIENTE,
         onResultado: (ResultadoUsuario) -> Unit
     ) {
         viewModelScope.launch {
-            val resultado = usuarioRepositorio.registrar(nombre, correo, telefono, clave)
+            val resultado = usuarioRepositorio.registrar(nombre, correo, telefono, clave, rol)
             if (resultado is ResultadoUsuario.Exito) {
                 _usuarioActual.value = resultado.usuario
                 iniciarSesion(resultado.usuario.id, resultado.usuario.correo)
