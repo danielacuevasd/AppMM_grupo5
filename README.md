@@ -142,6 +142,8 @@ ms-catalogo/        # Microservicio de catálogo y favoritos (Spring Boot)
 
 **Requisitos:** Android Studio reciente (compatible con AGP 8.13), JDK 17 o superior, `compileSdk` 36, `minSdk` 24 y `targetSdk` 36. Las notificaciones se prueban mejor en Android 13 o superior.
 
+**JDK para las pruebas:** en Android Studio, ve a *Settings → Build, Execution, Deployment → Build Tools → Gradle* y elige **OpenJDK 21** como *Gradle JDK*. Con el JDK que trae Android Studio (JBR) las pruebas de interfaz con Robolectric pueden fallar con `java.lang.VerifyError`; con OpenJDK 21 pasan todas.
+
 ### 1. Encender los microservicios
 
 En dos terminales distintas, desde la raíz del proyecto:
@@ -179,7 +181,7 @@ cd ms-usuarios && ./mvnw test             # pruebas del microservicio de usuario
 cd ms-catalogo && ./mvnw test             # pruebas del microservicio de catálogo
 ```
 
-- **App: 257 pruebas** con **JUnit + MockK**. La red, DataStore y Room van mockeados, así que no necesitan servidores.
+- **App: 295 pruebas** con **JUnit + MockK**. La red, DataStore y Room van mockeados, así que no necesitan servidores.
 - **Pruebas de interfaz con Compose** (`LoginScreenTest` y `RegistroScreenTest`). Se ejecutan con **Robolectric** como pruebas locales, sin emulador. Revisan que los errores se vean en pantalla, que el rol sea obligatorio y que los mensajes del servidor lleguen al usuario.
 - **Microservicios:** ms-usuarios 21 y ms-catalogo 16 pruebas con JUnit 5 + Mockito, incluido el manejador global de errores (`ManejadorErroresTest`).
 
