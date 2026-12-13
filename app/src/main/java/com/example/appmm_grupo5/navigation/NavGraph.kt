@@ -36,8 +36,10 @@ import com.example.appmm_grupo5.viewmodel.CatalogoViewModel
 import kotlinx.coroutines.flow.collectLatest
 import com.example.appmm_grupo5.repository.ResultadoUsuario
 import com.example.appmm_grupo5.model.Rol
+import com.example.appmm_grupo5.ui.screens.PanelScreen
 import com.example.appmm_grupo5.ui.screens.PostresScreen
 import com.example.appmm_grupo5.ui.screens.VentasScreen
+import com.example.appmm_grupo5.viewmodel.PanelViewModel
 import com.example.appmm_grupo5.viewmodel.VentasViewModel
 import com.example.appmm_grupo5.viewmodel.PostresViewModel
 
@@ -231,6 +233,17 @@ fun AppNavGraph(
             val ventasViewModel: VentasViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
             val usuarioActual by sesionViewModel.usuarioActual.collectAsState()
             VentasScreen(viewModel = viewModel, ventasViewModel = ventasViewModel, usuario = usuarioActual)
+        }
+        composable(route = Screen.Panel.route) {
+            val panelViewModel: PanelViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+            val usuarioActual by sesionViewModel.usuarioActual.collectAsState()
+            PanelScreen(
+                viewModel = viewModel,
+                panelViewModel = panelViewModel,
+                usuario = usuarioActual,
+                // Tras crear, editar o eliminar, Aprender vuelve a pedir la lista al servidor
+                onContenidoCambiado = catalogoViewModel::recargar
+            )
         }
 
         composable(route = Screen.Perfil.route) {

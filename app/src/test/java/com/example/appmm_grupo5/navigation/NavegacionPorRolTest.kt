@@ -33,6 +33,20 @@ class NavegacionPorRolTest {
     }
 
     @Test
+    fun chef_y_marketing_ven_la_pestana_del_panel() {
+        listOf(Rol.CHEF, Rol.MARKETING).forEach { rol ->
+            assertTrue(Screen.Panel in pantallasDeLaBarra(usuario(rol)))
+        }
+    }
+
+    @Test
+    fun cliente_y_ventas_no_ven_la_pestana_del_panel() {
+        listOf(Rol.CLIENTE, Rol.VENTAS).forEach { rol ->
+            assertFalse(Screen.Panel in pantallasDeLaBarra(usuario(rol)))
+        }
+    }
+
+    @Test
     fun perfil_siempre_queda_al_final() {
         Rol.entries.forEach { rol ->
             assertEquals(Screen.Perfil, pantallasDeLaBarra(usuario(rol)).last())

@@ -47,6 +47,7 @@ La entrega está formada por tres partes que se comunican con **Retrofit**:
 10. **Diseño adaptable y animaciones:** tres disposiciones de la Home (teléfono, tablet mediana y expandida) con `WindowSizeClass`, barra de navegación inferior y animaciones en el splash, las transiciones y los formularios.
 11. **Recuperación de clave:** desde el Login, "¿Olvidaste tu clave?" abre una pantalla en tres pasos (correo, código de verificación con clave nueva, confirmación) con validación por campo. Es de demostración: el código se muestra en pantalla en vez de enviarse por correo.
 12. **Ajustes (cuenta y accesibilidad):** desde Perfil, el botón "Ajustes" abre una pantalla con "Mi cuenta" (editar datos y eliminar la cuenta) y "Accesibilidad para público +50" (tamaño de letra Normal, Grande o Muy grande, y alto contraste). Los ajustes de accesibilidad se guardan en DataStore y se aplican a toda la app desde el tema. Son por teléfono, no por usuario.
+13. **Panel del equipo (Chef y Marketing):** pestaña "Panel" visible solo para esos roles. Tiene un formulario validado por campo (tipo, título, categoría, descripción, duración y nivel) para **crear** o **editar** contenido, y la lista de contenidos publicados con botón de editar. Solo **Marketing** ve el botón de eliminar, con confirmación. La app envía el rol en la cabecera `X-Rol` y `ms-catalogo` responde 403 si no tiene permiso; el mensaje se muestra en pantalla.
 
 ## Recursos nativos
 
@@ -259,7 +260,7 @@ Debe responder `Verifies` y mostrar el certificado `CN=Master Martini Grupo 5`.
 - Los favoritos no verifican contra `ms-usuarios` que el usuario exista: se mantuvo cada microservicio independiente.
 - La notificación es local y de demostración.
 - Mientras se desarrolla, si cambia el esquema de Room la base local se recrea (`fallbackToDestructiveMigration`).
-- **Mejoras futuras:** eventos e inscripción, panel del equipo, accesibilidad ajustable, GPS y "Mis creaciones".
+- **Mejoras futuras:** eventos e inscripción, GPS y "Mis creaciones".
 
 ## Flujo de trabajo
 

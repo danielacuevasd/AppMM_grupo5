@@ -70,7 +70,8 @@ import com.example.appmm_grupo5.viewmodel.MainViewModel
 import com.example.appmm_grupo5.viewmodel.PerfilViewModel
 import kotlinx.coroutines.launch
 
-// Pantalla de Perfil del negocio. No tiene reglas: pide al ViewModel que valide y reaccione al resultado.
+// Pantalla de Perfil. No tiene reglas: pide al ViewModel que valide y reaccione al resultado.
+// Dos bloques: "Datos personales" (foto, sesión y rol) y "Datos de tu negocio" (formulario).
 // La cuenta y la accesibilidad están en la pantalla de Ajustes.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -150,6 +151,12 @@ fun PerfilScreen(
                 modifier = Modifier.widthIn(max = 600.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                // --- Datos personales: foto, sesión y rol ---
+                Text(
+                    text = "Datos personales",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     ImagenInteligente(uri = imagenUri)
                 }
@@ -184,13 +191,6 @@ fun PerfilScreen(
                         Text("Cámara")
                     }
                 }
-                CampoTexto(
-                    valor = perfil.nombreNegocio,
-                    onValorChange = perfilViewModel::onNombreNegocioChange,
-                    etiqueta = "Nombre del negocio",
-                    iconoInicial = Icons.Filled.Store,
-                    error = perfil.errores.nombreNegocio
-                )
                 if (correo != null) {
                     Text(
                         text = "Sesión iniciada como $correo",
@@ -201,6 +201,21 @@ fun PerfilScreen(
                 if (usuario != null) {
                     TarjetaRol(usuario = usuario)
                 }
+
+                // --- Datos de tu negocio: formulario de corrido ---
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Datos de tu negocio",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                CampoTexto(
+                    valor = perfil.nombreNegocio,
+                    onValorChange = perfilViewModel::onNombreNegocioChange,
+                    etiqueta = "Nombre del negocio",
+                    iconoInicial = Icons.Filled.Store,
+                    error = perfil.errores.nombreNegocio
+                )
                 CampoTexto(
                     valor = perfil.rutEmpresa,
                     onValorChange = perfilViewModel::onRutEmpresaChange,
@@ -215,10 +230,11 @@ fun PerfilScreen(
                     onSeleccion = perfilViewModel::onTipoNegocioChange,
                     error = perfil.errores.tipoNegocio
                 )
+                // Se pide un número, no los datos de cada persona
                 CampoTexto(
                     valor = perfil.empleados,
                     onValorChange = perfilViewModel::onEmpleadosChange,
-                    etiqueta = "Personas que trabajan en tu negocio",
+                    etiqueta = "Cantidad de personas en tu negocio",
                     iconoInicial = Icons.Filled.Groups,
                     tipoTeclado = KeyboardType.Number,
                     error = perfil.errores.empleados
