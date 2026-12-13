@@ -37,6 +37,8 @@ import kotlinx.coroutines.flow.collectLatest
 import com.example.appmm_grupo5.repository.ResultadoUsuario
 import com.example.appmm_grupo5.model.Rol
 import com.example.appmm_grupo5.ui.screens.PostresScreen
+import com.example.appmm_grupo5.ui.screens.VentasScreen
+import com.example.appmm_grupo5.viewmodel.VentasViewModel
 import com.example.appmm_grupo5.viewmodel.PostresViewModel
 
 // Graph de navegacion une cada ruta screen con su correspondiente
@@ -224,6 +226,11 @@ fun AppNavGraph(
         composable(route = Screen.Postres.route) {
             val postresViewModel: PostresViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
             PostresScreen(viewModel = viewModel, postresViewModel = postresViewModel)
+        }
+        composable(route = Screen.Ventas.route) {
+            val ventasViewModel: VentasViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+            val usuarioActual by sesionViewModel.usuarioActual.collectAsState()
+            VentasScreen(viewModel = viewModel, ventasViewModel = ventasViewModel, usuario = usuarioActual)
         }
 
         composable(route = Screen.Perfil.route) {

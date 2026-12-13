@@ -4,9 +4,11 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 // Endpoints de ms-usuarios (puerto 8081)
 interface UsuarioApi {
@@ -21,6 +23,12 @@ interface UsuarioApi {
 
     @POST("api/usuarios/restablecer")
     suspend fun restablecer(@Body datos: RestablecerRequest): Response<Unit>
+
+    @GET("api/usuarios")
+    suspend fun listar(
+        @Header("X-Rol") rolSolicitante: String,
+        @Query("rol") rol: String?
+    ): Response<List<UsuarioResponse>>
 
     @GET("api/usuarios/{id}")
     suspend fun obtener(@Path("id") id: Long): Response<UsuarioResponse>

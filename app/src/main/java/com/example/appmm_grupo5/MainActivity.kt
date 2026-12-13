@@ -4,14 +4,17 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import com.example.appmm_grupo5.navigation.AppNavGraph
+import com.example.appmm_grupo5.navigation.LocalUsuarioActual
 import com.example.appmm_grupo5.ui.theme.AppMM_grupo5Theme
 import com.example.appmm_grupo5.viewmodel.AccesibilidadViewModel
 import com.example.appmm_grupo5.viewmodel.MainViewModel
+import com.example.appmm_grupo5.viewmodel.SesionViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,7 +31,11 @@ class MainActivity : ComponentActivity() {
                 val navController = rememberNavController()
 
                 // Las pantallas vienen desde el graph
-                AppNavGraph(navController = navController, viewModel = viewModel)
+                val sesionViewModel: SesionViewModel = viewModel()
+                val usuarioSesion by sesionViewModel.usuarioActual.collectAsState()
+                CompositionLocalProvider(LocalUsuarioActual provides usuarioSesion) {
+                    AppNavGraph(navController = navController, viewModel = viewModel)
+                }
             }
         }
     }

@@ -1,5 +1,6 @@
 package com.example.appmm_grupo5.repository
 
+import com.example.appmm_grupo5.model.Chef
 import com.example.appmm_grupo5.model.Cliente
 import com.example.appmm_grupo5.model.Marketing
 import com.example.appmm_grupo5.model.Rol
@@ -90,6 +91,44 @@ class UsuarioRepositoryTest {
         val resultado = repositorio.buscarPorId(1L)
 
         assertTrue((resultado as ResultadoUsuario.Exito).usuario is Cliente)
+    }
+
+    @Test
+    fun listar_por_rol_envia_la_cabecera_y_el_filtro() = runTest {
+        coEvery { api.listar("VENTAS", "CHEF") } returns Response.success(listOf(respuesta.copy(rol = "CHEF")))
+
+        val resultado = repositorio.listarPorRol(Rol.VENTAS, Rol.CHEF)
+
+        val usuarios = (resultado as ResultadoListaUsuarios.Exito).usuarios
+        assertEquals(1, usuarios.size)
+        assertTrue(usuarios.first() is Chef)
+    }
+
+    @Test
+    fun listar_sin_filtro_envia_rol_nulo() = runTest {
+        coEvery { api.listar("VENTAS", null) } returns Response.success(emptyList())
+
+        val resultado = repositorio.listarPorRol(Rol.VENTAS, null)
+
+        assertTrue((resultado as ResultadoListaUsuarios.Exito).usuarios.isEmpty())
+    }
+
+    @Test
+    fun listar_con_403_devuelve_SinPermiso() = runTest {
+        coEvery { api.listar(any(), any()) } returns error(403)
+        assertEquals(ResultadoListaUsuarios.SinPermiso, repositorio.listarPorRol(Rol.CLIENTE, null))
+    }
+
+    @Test
+    fun listar_con_500_devuelve_ErrorServidor() = runTest {
+        coEvery { api.listar(any(), any()) } returns error(500)
+        assertEquals(ResultadoListaUsuarios.ErrorServidor, repositorio.listarPorRol(Rol.VENTAS, null))
+    }
+
+    @Test
+    fun listar_sin_red_devuelve_ErrorRed() = runTest {
+        coEvery { api.listar(any(), any()) } throws IOException("sin red")
+        assertEquals(ResultadoListaUsuarios.ErrorRed, repositorio.listarPorRol(Rol.VENTAS, null))
     }
 
     @Test
