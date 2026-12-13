@@ -13,6 +13,7 @@ sealed class Screen(val route: String) {
     data object Encuesta : Screen("encuesta")
     data object Splash : Screen("splash")
     data object Postres : Screen("postres")
+    data object Ventas : Screen("ventas")
 
     //Rutas con argumentos, son objetos con parametros, esto es para el catalogo
     data class Detalle(val contenidoId: String) : Screen("detalle/{contenidoId}") {

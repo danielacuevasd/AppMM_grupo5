@@ -21,6 +21,13 @@ sealed class ResultadoUsuario {
     object ErrorServidor : ResultadoUsuario()           // cualquier otro código
 }
 
+sealed class ResultadoListaUsuarios {
+    data class Exito(val usuarios: List<Usuario>) : ResultadoListaUsuarios()
+    object SinPermiso : ResultadoListaUsuarios()
+    object ErrorRed : ResultadoListaUsuarios()
+    object ErrorServidor : ResultadoListaUsuarios()
+}
+
 // Repositorio de usuarios: habla con el microservicio ms-usuarios
 class UsuarioRepository(private val api: UsuarioApi) {
 
@@ -54,6 +61,19 @@ class UsuarioRepository(private val api: UsuarioApi) {
             }
         } catch (e: IOException) {
             ResultadoUsuario.ErrorRed
+        }
+
+    suspend fun listarPorRol(solicitante: Rol, filtro: Rol?): ResultadoListaUsuarios =
+        try {
+            val respuesta = api.listar(solicitante.name, filtro?.name)
+            when {
+                respuesta.isSuccessful ->
+                    ResultadoListaUsuarios.Exito(respuesta.body().orEmpty().map { it.aUsuario() })
+                respuesta.code() == 403 -> ResultadoListaUsuarios.SinPermiso
+                else -> ResultadoListaUsuarios.ErrorServidor
+            }
+        } catch (e: IOException) {
+            ResultadoListaUsuarios.ErrorRed
         }
 
     // Ejecuta la llamada y traduce el código HTTP a un resultado
