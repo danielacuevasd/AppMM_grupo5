@@ -102,6 +102,8 @@ fun LoginScreen(
                             when (resultado) {
                                 is ResultadoUsuario.Exito -> onLoginExitoso()
                                 ResultadoUsuario.CredencialesIncorrectas -> viewModel.credencialesIncorrectas()
+                                is ResultadoUsuario.ErrorRed ->
+                                    viewModel.errorDeConexionLogin(resultado.falla.mensaje("ms-usuarios"))
                                 else -> viewModel.errorDeConexionLogin()
                             }
                         }

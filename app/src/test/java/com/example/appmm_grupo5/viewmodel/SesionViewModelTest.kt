@@ -132,7 +132,7 @@ class SesionViewModelTest {
     @Test
     fun sin_conexion_al_iniciar_la_sesion_guardada_se_mantiene() {
         conSesionGuardada(1L, "camila@negocio.cl")
-        coEvery { repositorio.buscarPorId(1L) } returns ResultadoUsuario.ErrorRed
+        coEvery { repositorio.buscarPorId(1L) } returns ResultadoUsuario.ErrorRed()
 
         val vm = SesionViewModel(aplicacion, repositorio)
 
@@ -261,7 +261,7 @@ class SesionViewModelTest {
 
     @Test
     fun eliminar_cuenta_sin_conexion_mantiene_la_sesion() {
-        coEvery { repositorio.eliminar(1L) } returns ResultadoUsuario.ErrorRed
+        coEvery { repositorio.eliminar(1L) } returns ResultadoUsuario.ErrorRed()
         val vm = viewModelConSesion()
 
         vm.eliminarCuenta { }

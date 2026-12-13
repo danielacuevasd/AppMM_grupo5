@@ -8,7 +8,6 @@ import com.example.appmm_grupo5.network.RegistroRequest
 import com.example.appmm_grupo5.network.UsuarioApi
 import com.example.appmm_grupo5.network.UsuarioResponse
 import retrofit2.Response
-import java.io.IOException
 
 // Resultado de cada operación, para que la pantalla sepa qué mensaje mostrar
 sealed class ResultadoUsuario {
@@ -17,14 +16,14 @@ sealed class ResultadoUsuario {
     object CorreoRepetido : ResultadoUsuario()          // 409
     object CredencialesIncorrectas : ResultadoUsuario() // 401
     object NoEncontrado : ResultadoUsuario()            // 404
-    object ErrorRed : ResultadoUsuario()                // sin conexión o servidor apagado
+    data class ErrorRed(val falla: FallaRed = FallaRed.SinConexion) : ResultadoUsuario()                // sin conexión o servidor apagado
     object ErrorServidor : ResultadoUsuario()           // cualquier otro código
 }
 
 sealed class ResultadoListaUsuarios {
     data class Exito(val usuarios: List<Usuario>) : ResultadoListaUsuarios()
     object SinPermiso : ResultadoListaUsuarios()
-    object ErrorRed : ResultadoListaUsuarios()
+    data class ErrorRed(val falla: FallaRed = FallaRed.SinConexion) : ResultadoListaUsuarios()
     object ErrorServidor : ResultadoListaUsuarios()
 }
 
@@ -52,19 +51,17 @@ class UsuarioRepository(private val api: UsuarioApi) {
         llamar { api.actualizar(id, ActualizarRequest(nombre.trim(), telefono.trim(), clave)) }
 
     suspend fun eliminar(id: Long): ResultadoUsuario =
-        try {
+        conManejoDeErrores({ ResultadoUsuario.ErrorRed(it) }) {
             val respuesta = api.eliminar(id)
             when {
                 respuesta.isSuccessful -> ResultadoUsuario.Eliminado
                 respuesta.code() == 404 -> ResultadoUsuario.NoEncontrado
                 else -> ResultadoUsuario.ErrorServidor
             }
-        } catch (e: IOException) {
-            ResultadoUsuario.ErrorRed
         }
 
     suspend fun listarPorRol(solicitante: Rol, filtro: Rol?): ResultadoListaUsuarios =
-        try {
+        conManejoDeErrores({ ResultadoListaUsuarios.ErrorRed(it) }) {
             val respuesta = api.listar(solicitante.name, filtro?.name)
             when {
                 respuesta.isSuccessful ->
@@ -72,13 +69,11 @@ class UsuarioRepository(private val api: UsuarioApi) {
                 respuesta.code() == 403 -> ResultadoListaUsuarios.SinPermiso
                 else -> ResultadoListaUsuarios.ErrorServidor
             }
-        } catch (e: IOException) {
-            ResultadoListaUsuarios.ErrorRed
         }
 
     // Ejecuta la llamada y traduce el código HTTP a un resultado
     private suspend fun llamar(bloque: suspend () -> Response<UsuarioResponse>): ResultadoUsuario =
-        try {
+        conManejoDeErrores({ ResultadoUsuario.ErrorRed(it) }) {
             val respuesta = bloque()
             when {
                 respuesta.isSuccessful ->
@@ -89,8 +84,6 @@ class UsuarioRepository(private val api: UsuarioApi) {
                 respuesta.code() == 404 -> ResultadoUsuario.NoEncontrado
                 else -> ResultadoUsuario.ErrorServidor
             }
-        } catch (e: IOException) {
-            ResultadoUsuario.ErrorRed
         }
 
     private fun UsuarioResponse.aUsuario() = Usuario.crear(id, nombre, correo, telefono, Rol.desde(rol))

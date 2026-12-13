@@ -18,6 +18,8 @@ import org.junit.Before
 import org.junit.Test
 import retrofit2.Response
 import java.io.IOException
+import java.net.SocketTimeoutException
+import com.google.gson.JsonSyntaxException
 
 class ContenidoRepositoryTest {
 
@@ -66,7 +68,7 @@ class ContenidoRepositoryTest {
     @Test
     fun filtrar_sin_internet_devuelve_ErrorRed() = runTest {
         coEvery { api.listar(any(), any()) } throws IOException("sin red")
-        assertEquals(ResultadoCatalogo.ErrorRed, repositorio.filtrar())
+        assertEquals(ResultadoCatalogo.ErrorRed(), repositorio.filtrar())
     }
 
     @Test
@@ -97,7 +99,7 @@ class ContenidoRepositoryTest {
     @Test
     fun buscar_por_id_sin_internet_devuelve_ErrorRed() = runTest {
         coEvery { api.obtener(any()) } throws IOException("sin red")
-        assertEquals(ResultadoCatalogo.ErrorRed, repositorio.buscarPorId(1))
+        assertEquals(ResultadoCatalogo.ErrorRed(), repositorio.buscarPorId(1))
     }
 
     @Test
@@ -111,7 +113,7 @@ class ContenidoRepositoryTest {
     @Test
     fun favoritos_sin_internet_devuelve_ErrorRed() = runTest {
         coEvery { api.favoritosDeUsuario(any()) } throws IOException("sin red")
-        assertEquals(ResultadoCatalogo.ErrorRed, repositorio.favoritos(7))
+        assertEquals(ResultadoCatalogo.ErrorRed(), repositorio.favoritos(7))
     }
 
     @Test
@@ -138,7 +140,7 @@ class ContenidoRepositoryTest {
     @Test
     fun marcar_favorito_sin_internet_devuelve_ErrorRed() = runTest {
         coEvery { api.agregarFavorito(any()) } throws IOException("sin red")
-        assertEquals(ResultadoCatalogo.ErrorRed, repositorio.cambiarFavorito(7, 1, true))
+        assertEquals(ResultadoCatalogo.ErrorRed(), repositorio.cambiarFavorito(7, 1, true))
     }
 
     @Test
@@ -165,14 +167,29 @@ class ContenidoRepositoryTest {
     @Test
     fun quitar_favorito_sin_internet_devuelve_ErrorRed() = runTest {
         coEvery { api.quitarFavorito(any(), any()) } throws IOException("sin red")
-        assertEquals(ResultadoCatalogo.ErrorRed, repositorio.cambiarFavorito(7, 1, false))
+        assertEquals(ResultadoCatalogo.ErrorRed(), repositorio.cambiarFavorito(7, 1, false))
     }
 
     @Test
     fun mensajes_de_error_segun_el_resultado() {
         assertNull(ResultadoCatalogo.Exito(Unit).mensajeError())
         assertEquals("No se encontró el contenido", ResultadoCatalogo.NoEncontrado.mensajeError())
-        assertNotNull(ResultadoCatalogo.ErrorRed.mensajeError())
+        assertNotNull(ResultadoCatalogo.ErrorRed().mensajeError())
         assertNotNull(ResultadoCatalogo.ErrorServidor.mensajeError())
+    }
+
+    @Test
+    fun filtrar_con_json_malformado_devuelve_RespuestaInvalida() = runTest {
+        coEvery { api.listar(any(), any()) } throws JsonSyntaxException("Expected BEGIN_ARRAY")
+        val resultado = repositorio.filtrar()
+        assertEquals(ResultadoCatalogo.ErrorRed(FallaRed.RespuestaInvalida), resultado)
+        assertEquals("La respuesta de ms-catalogo no tiene el formato esperado", resultado.mensajeError())
+    }
+
+    @Test
+    fun favoritos_con_timeout_muestra_mensaje_de_espera() = runTest {
+        coEvery { api.favoritosDeUsuario(any()) } throws SocketTimeoutException("timeout")
+        val resultado = repositorio.favoritos(7)
+        assertEquals("ms-catalogo tardó demasiado en responder. Intenta de nuevo", resultado.mensajeError())
     }
 }
