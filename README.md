@@ -43,11 +43,21 @@ La entrega está formada por tres partes que se comunican con **Retrofit**:
 6. **Detalle de contenido y favoritos (ms-catalogo):** con opción de guardar o quitar de favoritos; los favoritos se guardan por usuario en el servidor.
 7. **Ideas de postres (API externa TheMealDB):** lista de postres con imagen, buscador y detalle con categoría, origen e instrucciones.
 8. **Notificaciones locales:** al guardar la encuesta con "Recibir novedades" activo, la app avisa de un contenido según los intereses elegidos.
-9. **Manejo de errores de red:** mensajes claros cuando no hay conexión o el servidor no responde (con botón "Reintentar" donde corresponde).
+9. **Manejo de excepciones específicas:** los repositorios usan un único bloque `try-catch` (`conManejoDeErrores` en `FallaRed.kt`). Ese bloque captura por separado `HttpException` (con su código), `SocketTimeoutException`, `UnknownHostException`, los errores de JSON (`JsonParseException`) y `IOException`. Cada caso muestra su propio mensaje en pantalla, con botón "Reintentar" donde corresponde. En los microservicios, un `@RestControllerAdvice` (`ManejadorErrores`) responde todos los errores con el mismo formato.
 10. **Diseño adaptable y animaciones:** tres disposiciones de la Home (teléfono, tablet mediana y expandida) con `WindowSizeClass`, barra de navegación inferior y animaciones en el splash, las transiciones y los formularios.
 11. **Recuperación de clave:** desde el Login, "¿Olvidaste tu clave?" abre una pantalla en tres pasos (correo, código de verificación con clave nueva, confirmación) con validación por campo. Es de demostración: el código se muestra en pantalla en vez de enviarse por correo.
 12. **Ajustes (cuenta y accesibilidad):** desde Perfil, el botón "Ajustes" abre una pantalla con "Mi cuenta" (editar datos y eliminar la cuenta) y "Accesibilidad para público +50" (tamaño de letra Normal, Grande o Muy grande, y alto contraste). Los ajustes de accesibilidad se guardan en DataStore y se aplican a toda la app desde el tema. Son por teléfono, no por usuario.
 13. **Panel del equipo (Chef y Marketing):** pestaña "Panel" visible solo para esos roles. Tiene un formulario validado por campo (tipo, título, categoría, descripción, duración y nivel) para **crear** o **editar** contenido, y la lista de contenidos publicados con botón de editar. Solo **Marketing** ve el botón de eliminar, con confirmación. La app envía el rol en la cabecera `X-Rol` y `ms-catalogo` responde 403 si no tiene permiso; el mensaje se muestra en pantalla.
+14. **Roles de usuario (POO):** el registro pide elegir uno de cuatro roles. En la app, `Usuario` es una clase sellada con las subclases `Cliente`, `Chef`, `Marketing` y `Ventas`. Cada subclase sobrescribe sus permisos (`puedeCrearContenido()`, `puedeEditarContenido()`, `puedeEliminarContenido()` y `puedeVerSegmentacion()`): eso es herencia y polimorfismo. El Perfil muestra el rol con sus permisos y la barra de navegación muestra las pestañas según el rol.
+
+| Rol | Crear contenido | Editar | Eliminar | Ver usuarios por rol |
+|---|:---:|:---:|:---:|:---:|
+| Cliente | – | – | – | – |
+| Chef | ✓ | ✓ | – | – |
+| Marketing | ✓ | ✓ | ✓ | – |
+| Ventas | – | – | – | ✓ |
+
+15. **Segmentación de usuarios para Ventas:** pantalla "Usuarios por rol", que solo ve el rol Ventas. Consume `GET /api/usuarios?rol=` con la cabecera `X-Rol` y permite filtrar por rol. Muestra un resumen por rol y solo datos no sensibles (nombre, correo y rol). Tiene estados de carga, lista vacía y error con "Reintentar".
 
 ## Recursos nativos
 
@@ -89,6 +99,12 @@ Las respuestas nunca incluyen la clave. Base de datos: `jdbc:h2:file:./data/usua
 
 Al iniciar por primera vez carga 14 contenidos de ejemplo. Base de datos: `jdbc:h2:file:./data/catalogo`.
 
+**Formato de los errores:** en los dos servicios, todos los errores (400, 401, 403, 404, 409 y 500) los responde el manejador global `ManejadorErrores` con el mismo cuerpo:
+
+```json
+{"fecha":"2026-12-13T15:01:00","estado":409,"error":"Conflict","mensaje":"El correo ya está registrado","ruta":"/api/usuarios"}
+```
+
 Ambos servicios tienen consola H2 en `http://localhost:{puerto}/h2-console` (usuario `sa`, sin contraseña).
 
 ## API externa: TheMealDB
@@ -113,7 +129,8 @@ Servicio público de recetas (`https://www.themealdb.com/api/json/v1/1/`), consu
 - Room 2.6.1 (con KSP) y DataStore Preferences 1.1.1
 - Corrutinas y StateFlow
 - Microservicios: Spring Boot 4.1 (Java 17), Spring Data JPA, Validation y H2
-- Pruebas: JUnit 4, MockK y kotlinx-coroutines-test
+- Pruebas de la app: JUnit 4, MockK, kotlinx-coroutines-test, y Compose UI Test con Robolectric
+- Pruebas de los microservicios: JUnit 5 y Mockito
 
 ## Flujo de datos
 
@@ -124,16 +141,16 @@ Pantalla → ViewModel → Repositorio → Retrofit → microservicio → H2 (us
 ```text
 app/src/main/java/com/example/appmm_grupo5/
 ├── data/           # Room (DAOs de perfil y encuesta, AppDatabase), SesionDataStore
-├── model/          # Entidades y estados de interfaz
-├── navigation/     # NavGraph, Screen, NavigationEvent
+├── model/          # Entidades, estados de interfaz y jerarquía de roles (Usuario, Cliente, Chef, Marketing, Ventas)
+├── navigation/     # NavGraph, Screen, NavigationEvent y pestañas según el rol (NavegacionPorRol)
 ├── network/        # Retrofit: UsuarioRetrofit, CatalogoRetrofit, MealRetrofit, UsuarioApi, CatalogoApi, MealApiService y DTOs
 ├── notificaciones/ # Canal y envío de notificaciones
-├── repository/     # Repositorios (usuarios, catálogo, perfil, API externa)
+├── repository/     # Repositorios (usuarios, catálogo, perfil, recuperación, API externa) y FallaRed (excepciones)
 ├── ui/             # Componentes, pantallas y tema
 ├── validation/     # Reglas de validación (correo, celular, RUT, clave, etc.)
 └── viewmodel/      # ViewModels
-ms-usuarios/        # Microservicio de usuarios (Spring Boot)
-ms-catalogo/        # Microservicio de catálogo y favoritos (Spring Boot)
+ms-usuarios/        # Microservicio de usuarios (Spring Boot), con exception/ManejadorErrores
+ms-catalogo/        # Microservicio de catálogo y favoritos (Spring Boot), con exception/ManejadorErrores
 ```
 
 ---
@@ -170,7 +187,7 @@ La app llama a los servicios en `10.0.2.2`, que desde el emulador es el computad
 
 No hay usuarios precargados: en la pantalla de Login usa **Regístrate** para crear una cuenta.
 
-**Recorrido sugerido:** crear cuenta → completar el perfil y la encuesta → explorar el catálogo y usar los filtros → abrir un contenido y guardarlo como favorito → ver "Guardados" → abrir "Postres" y ver el detalle de uno → editar los datos de la cuenta → cerrar sesión → eliminar la cuenta.
+**Recorrido sugerido:** crear cuenta → completar el perfil y la encuesta → explorar el catálogo y usar los filtros → abrir un contenido y guardarlo como favorito → ver "Guardados" → abrir "Postres" y ver el detalle de uno → editar los datos de la cuenta → cerrar sesión → eliminar la cuenta. Para ver los roles, crea cuentas con rol **Marketing** (aparece la pestaña "Panel" para crear, editar y eliminar contenido) y **Ventas** (aparece la pestaña "Ventas" con los usuarios filtrados por rol).
 
 ## Pruebas
 
@@ -253,8 +270,23 @@ Debe responder `Verifies` y mostrar el certificado `CN=Master Martini Grupo 5`.
 - Los favoritos no verifican contra `ms-usuarios` que el usuario exista: se mantuvo cada microservicio independiente.
 - La notificación es local y de demostración.
 - Mientras se desarrolla, si cambia el esquema de Room la base local se recrea (`fallbackToDestructiveMigration`).
-- **Mejoras futuras:** eventos e inscripción, GPS y "Mis creaciones".
+- **Mejoras futuras:** eventos e inscripción, GPS, "Mis creaciones" y roles firmados con JWT.
 
 ## Flujo de trabajo
 
 GitHub con `main` estable, `develop` de integración y ramas `feature/*` con Pull Requests revisados por el otro integrante. Tareas y responsables en un tablero de Trello ("Proyecto MM - Desarrollo de aplicaciones móviles (Grupo 5)").
+
+### Evidencia de commits por persona
+
+Commits propios (sin contar los merges), medidos en `develop` el 13-12-2026:
+
+| Integrante | Usuario de GitHub | Commits | Principales aportes |
+|---|---|---:|---|
+| Diego Reyes | `Neif275` | 58 | ms-catalogo (CRUD, favoritos y BD), Retrofit base, integración del catálogo, pruebas del catálogo, APK firmado, roles en la app (POO), segmentación para Ventas, excepciones específicas, pruebas de interfaz y cobertura, entrega final |
+| Daniela Cuevas | `danielacuevasd` | 59 | ms-usuarios (CRUD, login y BD), integración de usuarios, API externa TheMealDB, clientes Retrofit separados, roles en ms-usuarios y ms-catalogo, recuperación de clave, accesibilidad, panel del equipo, README |
+
+Para revisarlo en el repositorio:
+
+```bash
+git shortlog -sn --no-merges develop
+```
