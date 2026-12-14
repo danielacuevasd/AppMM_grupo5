@@ -193,6 +193,7 @@ No hay usuarios precargados: en la pantalla de Login usa **Regístrate** para cr
 
 ```bash
 ./gradlew :app:testDebugUnitTest          # pruebas unitarias y de interfaz (no necesitan emulador)
+./gradlew :app:createDebugUnitTestCoverageReport  # pruebas + reporte de cobertura (HTML)
 ./gradlew :app:connectedDebugAndroidTest  # prueba de la base de datos (con emulador encendido)
 cd ms-usuarios && ./mvnw test             # pruebas del microservicio de usuarios
 cd ms-catalogo && ./mvnw test             # pruebas del microservicio de catálogo
@@ -202,21 +203,11 @@ cd ms-catalogo && ./mvnw test             # pruebas del microservicio de catálo
 - **Pruebas de interfaz con Compose** (`LoginScreenTest` y `RegistroScreenTest`). Se ejecutan con **Robolectric** como pruebas locales, sin emulador. Revisan que los errores se vean en pantalla, que el rol sea obligatorio y que los mensajes del servidor lleguen al usuario.
 - **Microservicios:** ms-usuarios 21 y ms-catalogo 16 pruebas con JUnit 5 + Mockito, incluido el manejador global de errores (`ManejadorErroresTest`).
 
-**Cobertura de la lógica** (medida con *Run with Coverage*, en líneas): `repository` 98 %, `validation` 99 %, `model` 99 % y `viewmodel` 93 %. En conjunto la lógica tiene 96 % de cobertura.
+**Cobertura de la lógica** (medida con JaCoCo, en líneas): `repository` 98 %, `validation` 99 %, `model` 99 % y `viewmodel` 94 %. En conjunto la lógica tiene 96 % de cobertura. Las pantallas (`ui.screens`) casi no tienen pruebas unitarias, por eso el total del proyecto es menor (30 % en instrucciones).
+
+Para generar el reporte: `./gradlew :app:createDebugUnitTestCoverageReport` y abrir `app/build/reports/coverage/test/debug/index.html` en el navegador.
 
 ![Cobertura de pruebas unitarias](docs/capturas/cobertura.png)
-
-### Pruebas para mostrar en vivo
-
-Se ejecutan en Android Studio con la flecha verde que aparece al lado de cada prueba.
-
-| Prueba | Qué se prueba | Qué se mockea | Qué se espera |
-|---|---|---|---|
-| `LoginScreenTest` › `ingresar_con_campos_vacios_muestra_los_errores_y_no_llama_al_servidor` | La pantalla de Login real dibujada con Compose: se presiona **Ingresar** sin datos | Nada: se usa el `UsuarioViewModel` real y la llamada al servidor se reemplaza por un contador | Aparece la ventana "Revisa el formulario" con "El correo es obligatorio" e "Ingresa tu clave", y el contador del servidor queda en 0 |
-| `UsuarioRepositoryTest` › `login_con_timeout_devuelve_TiempoAgotado` | Que el repositorio capture `SocketTimeoutException` por separado | `UsuarioApi` (MockK) lanza `SocketTimeoutException` | El resultado es `ErrorRed(FallaRed.TiempoAgotado)`, que se muestra como "ms-usuarios tardó demasiado en responder" |
-| `VentasViewModelTest` › `un_rol_sin_permiso_no_llama_al_servidor` | Que un Cliente no pueda ver la segmentación de usuarios | `UsuarioRepository` (MockK) | Error "Solo el rol Ventas puede ver esta información", lista vacía y `coVerify(exactly = 0)`: el servidor nunca se llamó |
-
----
 
 ## APK firmado
 
