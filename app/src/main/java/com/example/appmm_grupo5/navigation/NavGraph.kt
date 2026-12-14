@@ -17,21 +17,30 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.example.appmm_grupo5.ui.screens.AjustesScreen
 import com.example.appmm_grupo5.ui.screens.AprenderScreen
 import com.example.appmm_grupo5.ui.screens.DetalleScreen
 import com.example.appmm_grupo5.ui.screens.EncuestaScreen
 import com.example.appmm_grupo5.ui.screens.HomeScreenAdaptable
 import com.example.appmm_grupo5.ui.screens.LoginScreen
 import com.example.appmm_grupo5.ui.screens.PerfilScreen
+import com.example.appmm_grupo5.ui.screens.RecuperarClaveScreen
 import com.example.appmm_grupo5.ui.screens.RegistroScreen
 import com.example.appmm_grupo5.ui.screens.SplashScreen
+import com.example.appmm_grupo5.viewmodel.AccesibilidadViewModel
 import com.example.appmm_grupo5.viewmodel.MainViewModel
 import com.example.appmm_grupo5.viewmodel.PerfilViewModel
+import com.example.appmm_grupo5.viewmodel.RecuperarClaveViewModel
 import com.example.appmm_grupo5.viewmodel.UsuarioViewModel
 import com.example.appmm_grupo5.viewmodel.CatalogoViewModel
 import kotlinx.coroutines.flow.collectLatest
 import com.example.appmm_grupo5.repository.ResultadoUsuario
+import com.example.appmm_grupo5.model.Rol
+import com.example.appmm_grupo5.ui.screens.PanelScreen
 import com.example.appmm_grupo5.ui.screens.PostresScreen
+import com.example.appmm_grupo5.ui.screens.VentasScreen
+import com.example.appmm_grupo5.viewmodel.PanelViewModel
+import com.example.appmm_grupo5.viewmodel.VentasViewModel
 import com.example.appmm_grupo5.viewmodel.PostresViewModel
 
 // Graph de navegacion une cada ruta screen con su correspondiente
@@ -52,6 +61,9 @@ fun AppNavGraph(
     val sesionViewModel: SesionViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
     // ViewModel del catálogo (filtros y lista de contenidos)
     val catalogoViewModel: CatalogoViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    // Ajustes de accesibilidad: es la misma instancia que usa MainActivity para el tema
+    val accesibilidadViewModel: AccesibilidadViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    val ajustesAccesibilidad by accesibilidadViewModel.ajustes.collectAsState()
     val sesionActiva by sesionViewModel.sesionActiva.collectAsState()
     val correoSesion by sesionViewModel.correo.collectAsState()
     val usuarioId by sesionViewModel.usuarioId.collectAsState()
@@ -151,10 +163,20 @@ fun AppNavGraph(
                     viewModel.navigateTo(Screen.Inicio, popUpTo = Screen.Login, inclusive = true)
                 },
                 onIrARegistro = { viewModel.navigateTo(Screen.Registro, singleTop = true) },
+                onOlvideClave = { viewModel.navigateTo(Screen.RecuperarClave, singleTop = true) },
                 onIngresar = { resultado ->
                     val login = usuarioViewModel.login.value
                     sesionViewModel.ingresar(login.correo, login.clave, resultado)
                 }
+            )
+        }
+        composable(route = Screen.RecuperarClave.route) {
+            // Un ViewModel nuevo cada vez que se entra, así el formulario parte limpio
+            val recuperarClaveViewModel: RecuperarClaveViewModel =
+                androidx.lifecycle.viewmodel.compose.viewModel()
+            RecuperarClaveScreen(
+                viewModel = recuperarClaveViewModel,
+                onVolver = { viewModel.navigateBack() }
             )
         }
         composable(route = Screen.Registro.route) {
@@ -171,6 +193,7 @@ fun AppNavGraph(
                         registro.correo,
                         registro.telefono,
                         registro.clave,
+                        registro.rol ?: Rol.CLIENTE,
                         resultado
                     )
                 }
@@ -206,6 +229,22 @@ fun AppNavGraph(
             val postresViewModel: PostresViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
             PostresScreen(viewModel = viewModel, postresViewModel = postresViewModel)
         }
+        composable(route = Screen.Ventas.route) {
+            val ventasViewModel: VentasViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+            val usuarioActual by sesionViewModel.usuarioActual.collectAsState()
+            VentasScreen(viewModel = viewModel, ventasViewModel = ventasViewModel, usuario = usuarioActual)
+        }
+        composable(route = Screen.Panel.route) {
+            val panelViewModel: PanelViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+            val usuarioActual by sesionViewModel.usuarioActual.collectAsState()
+            PanelScreen(
+                viewModel = viewModel,
+                panelViewModel = panelViewModel,
+                usuario = usuarioActual,
+                // Tras crear, editar o eliminar, Aprender vuelve a pedir la lista al servidor
+                onContenidoCambiado = catalogoViewModel::recargar
+            )
+        }
 
         composable(route = Screen.Perfil.route) {
             val usuarioActual by sesionViewModel.usuarioActual.collectAsState()
@@ -213,7 +252,9 @@ fun AppNavGraph(
                 viewModel = viewModel,
                 perfilViewModel = perfilViewModel,
                 correo = correoSesion,
+                usuario = usuarioActual,
                 onIrAEncuesta = { viewModel.navigateTo(Screen.Encuesta) },
+                onIrAAjustes = { viewModel.navigateTo(Screen.Ajustes) },
                 onCerrarSesion = {
                     sesionViewModel.cerrarSesion()
                     usuarioViewModel.reiniciarFormularios()
@@ -224,7 +265,12 @@ fun AppNavGraph(
                     sesionViewModel.guardarFotoPerfil(origen) { copia ->
                         perfilViewModel.onImagenDeGaleria(copia)
                     }
-                },
+                }
+            )
+        }
+        composable(route = Screen.Ajustes.route) {
+            val usuarioActual by sesionViewModel.usuarioActual.collectAsState()
+            AjustesScreen(
                 nombreUsuario = usuarioActual?.nombre ?: "",
                 telefonoUsuario = usuarioActual?.telefono ?: "",
                 onActualizarCuenta = { nombre, telefono, clave, resultado ->
@@ -238,7 +284,12 @@ fun AppNavGraph(
                         }
                         resultado(r)
                     }
-                }
+                },
+                ajustesAccesibilidad = ajustesAccesibilidad,
+                onCambiarEscalaTexto = accesibilidadViewModel::cambiarEscala,
+                onCambiarAltoContraste = accesibilidadViewModel::cambiarAltoContraste,
+                onRestablecerAccesibilidad = accesibilidadViewModel::restablecer,
+                onVolver = { viewModel.navigateBack() }
             )
         }
         composable(route = Screen.Encuesta.route) {

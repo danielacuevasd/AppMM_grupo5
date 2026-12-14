@@ -10,7 +10,9 @@ import com.example.appmm_grupo5.model.Encuesta
 import com.example.appmm_grupo5.model.EncuestaUiState
 import com.example.appmm_grupo5.model.PerfilNegocio
 import com.example.appmm_grupo5.model.PerfilUiState
-import com.example.appmm_grupo5.model.Usuario
+import com.example.appmm_grupo5.model.Chef
+import com.example.appmm_grupo5.model.Cliente
+import com.example.appmm_grupo5.model.Rol
 import com.example.appmm_grupo5.repository.ResultadoUsuario
 import com.example.appmm_grupo5.repository.UsuarioRepository
 import io.mockk.Runs
@@ -33,6 +35,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.nio.file.Files
@@ -47,7 +50,7 @@ class SesionViewModelTest {
     private lateinit var perfilDao: PerfilNegocioDao
     private lateinit var encuestaDao: EncuestaDao
     private val aplicacion = mockk<Application>(relaxed = true)
-    private val usuario = Usuario(1L, "Camila", "camila@negocio.cl", "+56912345678")
+    private val usuario = Cliente(1L, "Camila", "camila@negocio.cl", "+56912345678")
 
     @Before
     fun preparar() {
@@ -129,7 +132,7 @@ class SesionViewModelTest {
     @Test
     fun sin_conexion_al_iniciar_la_sesion_guardada_se_mantiene() {
         conSesionGuardada(1L, "camila@negocio.cl")
-        coEvery { repositorio.buscarPorId(1L) } returns ResultadoUsuario.ErrorRed
+        coEvery { repositorio.buscarPorId(1L) } returns ResultadoUsuario.ErrorRed()
 
         val vm = SesionViewModel(aplicacion, repositorio)
 
@@ -167,7 +170,7 @@ class SesionViewModelTest {
 
     @Test
     fun registrar_con_correo_repetido_no_inicia_la_sesion() {
-        coEvery { repositorio.registrar(any(), any(), any(), any()) } returns ResultadoUsuario.CorreoRepetido
+        coEvery { repositorio.registrar(any(), any(), any(), any(), any()) } returns ResultadoUsuario.CorreoRepetido
         val vm = SesionViewModel(aplicacion, repositorio)
 
         var recibido: ResultadoUsuario? = null
@@ -179,13 +182,25 @@ class SesionViewModelTest {
 
     @Test
     fun registrar_correcto_inicia_la_sesion() {
-        coEvery { repositorio.registrar(any(), any(), any(), any()) } returns ResultadoUsuario.Exito(usuario)
+        coEvery { repositorio.registrar(any(), any(), any(), any(), any()) } returns ResultadoUsuario.Exito(usuario)
         val vm = SesionViewModel(aplicacion, repositorio)
 
         vm.registrar("Camila", "camila@negocio.cl", "+56912345678", "clave1234") { }
 
         assertEquals(true, vm.sesionActiva.value)
         assertEquals(1L, vm.usuarioId.value)
+    }
+
+    @Test
+    fun registrar_envia_el_rol_elegido_y_guarda_la_subclase() {
+        val chef = Chef(2L, "Tomás", "tomas@negocio.cl", "+56987654321")
+        coEvery { repositorio.registrar(any(), any(), any(), any(), Rol.CHEF) } returns ResultadoUsuario.Exito(chef)
+        val vm = SesionViewModel(aplicacion, repositorio)
+
+        vm.registrar("Tomás", "tomas@negocio.cl", "+56987654321", "clave1234", Rol.CHEF) { }
+
+        assertTrue(vm.usuarioActual.value is Chef)
+        assertTrue(vm.usuarioActual.value!!.puedeCrearContenido())
     }
 
     @Test
@@ -246,7 +261,7 @@ class SesionViewModelTest {
 
     @Test
     fun eliminar_cuenta_sin_conexion_mantiene_la_sesion() {
-        coEvery { repositorio.eliminar(1L) } returns ResultadoUsuario.ErrorRed
+        coEvery { repositorio.eliminar(1L) } returns ResultadoUsuario.ErrorRed()
         val vm = viewModelConSesion()
 
         vm.eliminarCuenta { }

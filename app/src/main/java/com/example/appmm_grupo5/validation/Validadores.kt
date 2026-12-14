@@ -6,6 +6,9 @@ import com.example.appmm_grupo5.model.FormularioErrores
 import com.example.appmm_grupo5.model.FormularioUiState
 import com.example.appmm_grupo5.model.PerfilErrores
 import com.example.appmm_grupo5.model.PerfilUiState
+import com.example.appmm_grupo5.model.RecuperarClaveUiState
+import com.example.appmm_grupo5.model.RecuperarErrores
+import com.example.appmm_grupo5.model.Rol
 
 // Reglas de validación. Cada función devuelve null si el dato es válido, o el mensaje de error que debe mostrar la pantalla.
 // Aquí no hay nada de interfaz: así se pueden probar sin emulador.
@@ -87,6 +90,14 @@ object Validadores {
         return if (clave == confirmacion) null else "Las claves no coinciden"
     }
 
+    // Código de verificación de la recuperación de clave: 6 números
+    fun codigoVerificacion(valor: String): String? {
+        val limpio = valor.trim()
+        if (limpio.isEmpty()) return "Ingresa el código de verificación"
+        if (limpio.length != 6 || !limpio.all { it.isDigit() }) return "El código tiene 6 números"
+        return null
+    }
+
     fun terminos(aceptado: Boolean): String? =
         if (aceptado) null else "Debes aceptar los términos y la política de privacidad"
 
@@ -96,6 +107,8 @@ object Validadores {
         return if (numero in minimo..maximo) null else "$campo debe estar entre $minimo y $maximo"
     }
 
+    fun rol(rol: Rol?): String? = if (rol == null) "Elige un rol" else null
+
     // Valida todo el formulario de registro de una vez
     fun validarRegistro(estado: FormularioUiState): FormularioErrores = FormularioErrores(
         nombre = nombre(estado.nombre),
@@ -103,6 +116,7 @@ object Validadores {
         telefono = telefono(estado.telefono),
         clave = clave(estado.clave),
         confirmarClave = confirmarClave(estado.clave, estado.confirmarClave),
+        rol = rol(estado.rol),
         aceptaTerminos = terminos(estado.aceptaTerminos)
     )
 
@@ -110,6 +124,17 @@ object Validadores {
     fun validarLogin(correo: String, clave: String): FormularioErrores = FormularioErrores(
         correo = correo(correo),
         clave = obligatorio(clave, "Ingresa tu clave")
+    )
+
+    // Recuperación de clave, paso 1: solo se necesita un correo válido
+    fun validarSolicitudRecuperacion(valor: String): RecuperarErrores =
+        RecuperarErrores(correo = correo(valor))
+
+    // Recuperación de clave, paso 2: código, clave nueva y su confirmación
+    fun validarRestablecer(estado: RecuperarClaveUiState): RecuperarErrores = RecuperarErrores(
+        codigo = codigoVerificacion(estado.codigo),
+        clave = clave(estado.clave),
+        confirmarClave = confirmarClave(estado.clave, estado.confirmarClave)
     )
 
     fun nombreNegocio(valor: String): String? {

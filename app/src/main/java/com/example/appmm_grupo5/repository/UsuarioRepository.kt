@@ -1,5 +1,6 @@
 package com.example.appmm_grupo5.repository
 
+import com.example.appmm_grupo5.model.Rol
 import com.example.appmm_grupo5.model.Usuario
 import com.example.appmm_grupo5.network.ActualizarRequest
 import com.example.appmm_grupo5.network.LoginRequest
@@ -7,7 +8,6 @@ import com.example.appmm_grupo5.network.RegistroRequest
 import com.example.appmm_grupo5.network.UsuarioApi
 import com.example.appmm_grupo5.network.UsuarioResponse
 import retrofit2.Response
-import java.io.IOException
 
 // Resultado de cada operación, para que la pantalla sepa qué mensaje mostrar
 sealed class ResultadoUsuario {
@@ -16,16 +16,29 @@ sealed class ResultadoUsuario {
     object CorreoRepetido : ResultadoUsuario()          // 409
     object CredencialesIncorrectas : ResultadoUsuario() // 401
     object NoEncontrado : ResultadoUsuario()            // 404
-    object ErrorRed : ResultadoUsuario()                // sin conexión o servidor apagado
+    data class ErrorRed(val falla: FallaRed = FallaRed.SinConexion) : ResultadoUsuario()                // sin conexión o servidor apagado
     object ErrorServidor : ResultadoUsuario()           // cualquier otro código
+}
+
+sealed class ResultadoListaUsuarios {
+    data class Exito(val usuarios: List<Usuario>) : ResultadoListaUsuarios()
+    object SinPermiso : ResultadoListaUsuarios()
+    data class ErrorRed(val falla: FallaRed = FallaRed.SinConexion) : ResultadoListaUsuarios()
+    object ErrorServidor : ResultadoListaUsuarios()
 }
 
 // Repositorio de usuarios: habla con el microservicio ms-usuarios
 class UsuarioRepository(private val api: UsuarioApi) {
 
-    suspend fun registrar(nombre: String, correo: String, telefono: String, clave: String): ResultadoUsuario =
+    suspend fun registrar(
+        nombre: String,
+        correo: String,
+        telefono: String,
+        clave: String,
+        rol: Rol = Rol.CLIENTE
+    ): ResultadoUsuario =
         llamar {
-            api.registrar(RegistroRequest(nombre.trim(), normalizarCorreo(correo), telefono.trim(), clave))
+            api.registrar(RegistroRequest(nombre.trim(), normalizarCorreo(correo), telefono.trim(), clave, rol.name))
         }
 
     suspend fun iniciarSesion(correo: String, clave: String): ResultadoUsuario =
@@ -38,20 +51,29 @@ class UsuarioRepository(private val api: UsuarioApi) {
         llamar { api.actualizar(id, ActualizarRequest(nombre.trim(), telefono.trim(), clave)) }
 
     suspend fun eliminar(id: Long): ResultadoUsuario =
-        try {
+        conManejoDeErrores({ ResultadoUsuario.ErrorRed(it) }) {
             val respuesta = api.eliminar(id)
             when {
                 respuesta.isSuccessful -> ResultadoUsuario.Eliminado
                 respuesta.code() == 404 -> ResultadoUsuario.NoEncontrado
                 else -> ResultadoUsuario.ErrorServidor
             }
-        } catch (e: IOException) {
-            ResultadoUsuario.ErrorRed
+        }
+
+    suspend fun listarPorRol(solicitante: Rol, filtro: Rol?): ResultadoListaUsuarios =
+        conManejoDeErrores({ ResultadoListaUsuarios.ErrorRed(it) }) {
+            val respuesta = api.listar(solicitante.name, filtro?.name)
+            when {
+                respuesta.isSuccessful ->
+                    ResultadoListaUsuarios.Exito(respuesta.body().orEmpty().map { it.aUsuario() })
+                respuesta.code() == 403 -> ResultadoListaUsuarios.SinPermiso
+                else -> ResultadoListaUsuarios.ErrorServidor
+            }
         }
 
     // Ejecuta la llamada y traduce el código HTTP a un resultado
     private suspend fun llamar(bloque: suspend () -> Response<UsuarioResponse>): ResultadoUsuario =
-        try {
+        conManejoDeErrores({ ResultadoUsuario.ErrorRed(it) }) {
             val respuesta = bloque()
             when {
                 respuesta.isSuccessful ->
@@ -62,11 +84,9 @@ class UsuarioRepository(private val api: UsuarioApi) {
                 respuesta.code() == 404 -> ResultadoUsuario.NoEncontrado
                 else -> ResultadoUsuario.ErrorServidor
             }
-        } catch (e: IOException) {
-            ResultadoUsuario.ErrorRed
         }
 
-    private fun UsuarioResponse.aUsuario() = Usuario(id, nombre, correo, telefono)
+    private fun UsuarioResponse.aUsuario() = Usuario.crear(id, nombre, correo, telefono, Rol.desde(rol))
 
     private fun normalizarCorreo(correo: String): String = correo.trim().lowercase()
 }

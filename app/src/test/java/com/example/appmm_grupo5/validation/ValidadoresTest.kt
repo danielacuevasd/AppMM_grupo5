@@ -1,6 +1,7 @@
 package com.example.appmm_grupo5.validation
 
 import com.example.appmm_grupo5.model.FormularioUiState
+import com.example.appmm_grupo5.model.Rol
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -83,8 +84,15 @@ class ValidadoresTest {
             telefono = "912345678",
             clave = "clave1234",
             confirmarClave = "clave1234",
+            rol = Rol.CLIENTE,
             aceptaTerminos = true
         )
         assertFalse(Validadores.validarRegistro(estado).hayErrores())
+    }
+
+    @Test
+    fun rol_es_obligatorio_en_el_registro() {
+        assertEquals("Elige un rol", Validadores.rol(null))
+        assertNull(Validadores.rol(Rol.MARKETING))
     }
 }

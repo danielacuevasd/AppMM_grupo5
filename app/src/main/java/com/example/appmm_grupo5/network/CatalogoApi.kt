@@ -4,6 +4,7 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
@@ -19,14 +20,25 @@ interface CatalogoApi {
     @GET("api/contenidos/{id}")
     suspend fun obtener(@Path("id") id: Long): Response<ContenidoResponse>
 
+    // Crear, editar y eliminar mandan el rol en X-Rol: el servidor responde 403 si ese rol no puede
     @POST("api/contenidos")
-    suspend fun crear(@Body datos: ContenidoRequest): Response<ContenidoResponse>
+    suspend fun crear(
+        @Header("X-Rol") rol: String,
+        @Body datos: ContenidoRequest
+    ): Response<ContenidoResponse>
 
     @PUT("api/contenidos/{id}")
-    suspend fun actualizar(@Path("id") id: Long, @Body datos: ContenidoRequest): Response<ContenidoResponse>
+    suspend fun actualizar(
+        @Header("X-Rol") rol: String,
+        @Path("id") id: Long,
+        @Body datos: ContenidoRequest
+    ): Response<ContenidoResponse>
 
     @DELETE("api/contenidos/{id}")
-    suspend fun eliminar(@Path("id") id: Long): Response<Unit>
+    suspend fun eliminar(
+        @Header("X-Rol") rol: String,
+        @Path("id") id: Long
+    ): Response<Unit>
 
     @GET("api/favoritos/usuario/{usuarioId}")
     suspend fun favoritosDeUsuario(@Path("usuarioId") usuarioId: Long): Response<List<ContenidoResponse>>

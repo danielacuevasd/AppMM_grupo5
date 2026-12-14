@@ -48,7 +48,7 @@ class PostresViewModelTest {
 
     @Test
     fun sin_internet_muestra_mensaje_de_error() {
-        coEvery { repositorio.obtenerPostres() } returns ResultadoApi.ErrorRed
+        coEvery { repositorio.obtenerPostres() } returns ResultadoApi.ErrorRed()
         val vm = PostresViewModel(repositorio)
         assertNotNull(vm.estado.value.error)
         assertEquals(0, vm.estado.value.postres.size)

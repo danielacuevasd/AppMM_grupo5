@@ -3,7 +3,7 @@ package com.example.appmm_grupo5.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.appmm_grupo5.model.Contenido
-import com.example.appmm_grupo5.network.RetrofitClient
+import com.example.appmm_grupo5.network.CatalogoRetrofit
 import com.example.appmm_grupo5.repository.ContenidoRepository
 import com.example.appmm_grupo5.repository.ResultadoCatalogo
 import com.example.appmm_grupo5.repository.mensajeError
@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class CatalogoViewModel(
-    private val repositorio: ContenidoRepository = ContenidoRepository(RetrofitClient.catalogoApi)
+    private val repositorio: ContenidoRepository = ContenidoRepository(CatalogoRetrofit.api)
 ) : ViewModel() {
 
     private val _tipo = MutableStateFlow<String?>(null)

@@ -61,10 +61,11 @@ fun MensajeExito(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                // Verde oscuro de la marca: el verde claro tenía solo 2,2:1 de contraste con el fondo
                 Icon(
                     imageVector = Icons.Filled.CheckCircle,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.tertiary,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier
                         .size(96.dp)
                         .graphicsLayer {

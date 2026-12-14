@@ -31,7 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.appmm_grupo5.R
-import com.example.appmm_grupo5.model.Usuario
+import com.example.appmm_grupo5.model.Cliente
 import com.example.appmm_grupo5.repository.ResultadoUsuario
 import com.example.appmm_grupo5.ui.components.BotonPrincipal
 import com.example.appmm_grupo5.ui.components.CampoTexto
@@ -45,8 +45,9 @@ fun LoginScreen(
     viewModel: UsuarioViewModel,
     onLoginExitoso: () -> Unit,
     onIrARegistro: () -> Unit,
+    onOlvideClave: () -> Unit = {},
     onIngresar: ((ResultadoUsuario) -> Unit) -> Unit =
-        { resultado -> resultado(ResultadoUsuario.Exito(Usuario(0, "", "", ""))) }
+        { resultado -> resultado(ResultadoUsuario.Exito(Cliente(0, "", "", ""))) }
 ) {
     val estado by viewModel.login.collectAsState()
     var mostrarDialogo by remember { mutableStateOf(false) }
@@ -101,6 +102,8 @@ fun LoginScreen(
                             when (resultado) {
                                 is ResultadoUsuario.Exito -> onLoginExitoso()
                                 ResultadoUsuario.CredencialesIncorrectas -> viewModel.credencialesIncorrectas()
+                                is ResultadoUsuario.ErrorRed ->
+                                    viewModel.errorDeConexionLogin(resultado.falla.mensaje("ms-usuarios"))
                                 else -> viewModel.errorDeConexionLogin()
                             }
                         }
@@ -109,6 +112,9 @@ fun LoginScreen(
                     }
                 }
             )
+            TextButton(onClick = onOlvideClave) {
+                Text("¿Olvidaste tu clave?")
+            }
             TextButton(onClick = onIrARegistro) {
                 Text("¿No tienes cuenta? Regístrate")
             }

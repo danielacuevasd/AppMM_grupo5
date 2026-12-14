@@ -82,9 +82,9 @@ class CatalogoViewModelTest {
 
     @Test
     fun sin_internet_muestra_el_mensaje_y_vacia_la_lista() {
-        coEvery { repositorio.filtrar(any(), any()) } returns ResultadoCatalogo.ErrorRed
+        coEvery { repositorio.filtrar(any(), any()) } returns ResultadoCatalogo.ErrorRed()
         val vm = CatalogoViewModel(repositorio)
-        assertEquals(ResultadoCatalogo.ErrorRed.mensajeError(), vm.error.value)
+        assertEquals(ResultadoCatalogo.ErrorRed().mensajeError(), vm.error.value)
         assertTrue(vm.contenidos.value.isEmpty())
         assertFalse(vm.cargando.value)
     }
@@ -98,7 +98,7 @@ class CatalogoViewModelTest {
 
     @Test
     fun reintentar_despues_de_un_error_carga_la_lista_y_limpia_el_error() {
-        coEvery { repositorio.filtrar(any(), any()) } returns ResultadoCatalogo.ErrorRed
+        coEvery { repositorio.filtrar(any(), any()) } returns ResultadoCatalogo.ErrorRed()
         val vm = CatalogoViewModel(repositorio)
         coEvery { repositorio.filtrar(any(), any()) } returns ResultadoCatalogo.Exito(listOf(sables))
         vm.recargar()
@@ -145,11 +145,11 @@ class CatalogoViewModelTest {
     @Test
     fun guardados_con_error_de_red_muestra_el_mensaje() {
         coEvery { repositorio.filtrar(any(), any()) } returns ResultadoCatalogo.Exito(listOf(sables))
-        coEvery { repositorio.favoritos(any()) } returns ResultadoCatalogo.ErrorRed
+        coEvery { repositorio.favoritos(any()) } returns ResultadoCatalogo.ErrorRed()
         val vm = CatalogoViewModel(repositorio)
         vm.fijarUsuario(7)
         vm.alternarSoloGuardados()
-        assertEquals(ResultadoCatalogo.ErrorRed.mensajeError(), vm.error.value)
+        assertEquals(ResultadoCatalogo.ErrorRed().mensajeError(), vm.error.value)
         assertTrue(vm.contenidos.value.isEmpty())
     }
 

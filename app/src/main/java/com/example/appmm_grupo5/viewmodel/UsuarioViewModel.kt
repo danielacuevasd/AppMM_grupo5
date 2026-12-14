@@ -3,6 +3,7 @@ package com.example.appmm_grupo5.viewmodel
 import androidx.lifecycle.ViewModel
 import com.example.appmm_grupo5.model.FormularioUiState
 import com.example.appmm_grupo5.model.LoginUiState
+import com.example.appmm_grupo5.model.Rol
 import com.example.appmm_grupo5.validation.Validadores
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -56,6 +57,10 @@ class UsuarioViewModel : ViewModel() {
         )
     }
 
+    fun onRolChange(rol: Rol) = _registro.update {
+        it.copy(rol = rol, errores = it.errores.copy(rol = null))
+    }
+
     fun onTerminosChange(marcado: Boolean) = _registro.update {
         it.copy(
             aceptaTerminos = marcado,
@@ -100,11 +105,11 @@ class UsuarioViewModel : ViewModel() {
         it.copy(errores = it.errores.copy(clave = "Correo o clave incorrectos"))
     }
 
-    fun errorDeConexionRegistro() = _registro.update {
-        it.copy(errores = it.errores.copy(correo = "No se pudo conectar con el servidor"))
+    fun errorDeConexionRegistro(mensaje: String = "No se pudo conectar con el servidor") = _registro.update {
+        it.copy(errores = it.errores.copy(correo = mensaje))
     }
 
-    fun errorDeConexionLogin() = _login.update {
-        it.copy(errores = it.errores.copy(clave = "No se pudo conectar con el servidor"))
+    fun errorDeConexionLogin(mensaje: String = "No se pudo conectar con el servidor") = _login.update {
+        it.copy(errores = it.errores.copy(clave = mensaje))
     }
 }

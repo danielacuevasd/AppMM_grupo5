@@ -7,11 +7,12 @@ data class FormularioErrores(
     val telefono: String? = null,
     val clave: String? = null,
     val confirmarClave: String? = null,
+    val rol: String? = null,
     val aceptaTerminos: String? = null
 ) {
     // Lista de los mensajes de error que hay en este momento
     fun mensajes(): List<String> =
-        listOfNotNull(nombre, correo, telefono, clave, confirmarClave, aceptaTerminos)
+        listOfNotNull(nombre, correo, telefono, clave, confirmarClave, rol, aceptaTerminos)
 
     fun hayErrores(): Boolean = mensajes().isNotEmpty()
 }
@@ -23,6 +24,7 @@ data class FormularioUiState(
     val telefono: String = "",
     val clave: String = "",
     val confirmarClave: String = "",
+    val rol: Rol? = null,
     val aceptaTerminos: Boolean = false,
     val errores: FormularioErrores = FormularioErrores()
 )

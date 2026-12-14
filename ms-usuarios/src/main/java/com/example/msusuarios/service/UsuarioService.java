@@ -10,6 +10,8 @@ import com.example.msusuarios.util.Seguridad;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import com.example.msusuarios.model.Rol;
+import java.util.List;
 
 @Service
 public class UsuarioService {
@@ -20,8 +22,9 @@ public class UsuarioService {
         this.repositorio = repositorio;
     }
 
-    // 409 si el correo ya está registrado
+    // 409 si el correo ya está registrado, 400 si el rol no es válido
     public UsuarioResponse registrar(RegistroRequest datos) {
+        Rol rol = Rol.desde(datos.rol());
         String correo = normalizarCorreo(datos.correo());
         if (repositorio.existsByCorreo(correo)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "El correo ya está registrado");
@@ -30,9 +33,22 @@ public class UsuarioService {
                 datos.nombre().trim(),
                 correo,
                 datos.telefono().trim(),
-                Seguridad.sha256(datos.clave()));
+                Seguridad.sha256(datos.clave()),
+                rol);
         return aRespuesta(repositorio.save(nuevo));
     }
+
+    // Solo el rol VENTAS puede ver la lista (403 si no). Filtro opcional por rol.
+    public List<UsuarioResponse> listar(String rolSolicitante, String filtroRol) {
+        if (rolSolicitante == null || !Rol.VENTAS.name().equalsIgnoreCase(rolSolicitante.trim())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Solo el rol VENTAS puede ver los usuarios");
+        }
+        List<Usuario> usuarios = (filtroRol == null || filtroRol.isBlank())
+                ? repositorio.findAll()
+                : repositorio.findByRol(Rol.desde(filtroRol));
+        return usuarios.stream().map(this::aRespuesta).toList();
+    }
+
 
     // 401 si el correo no existe o la clave no coincide
     public UsuarioResponse iniciarSesion(LoginRequest datos) {
@@ -76,6 +92,6 @@ public class UsuarioService {
     }
 
     private UsuarioResponse aRespuesta(Usuario u) {
-        return new UsuarioResponse(u.getId(), u.getNombre(), u.getCorreo(), u.getTelefono());
+        return new UsuarioResponse(u.getId(), u.getNombre(), u.getCorreo(), u.getTelefono(), u.getRol().name());
     }
 }
