@@ -276,16 +276,14 @@ Debe responder `Verifies` y mostrar el certificado `CN=Master Martini Grupo 5`.
 
 GitHub con `main` estable, `develop` de integración y ramas `feature/*` con Pull Requests revisados por el otro integrante. Tareas y responsables en un tablero de Trello ("Proyecto MM - Desarrollo de aplicaciones móviles (Grupo 5)").
 
-### Evidencia de commits por persona
+### Reparto del trabajo
 
-Commits propios (sin contar los merges), medidos en `develop` el 13-12-2026:
+| Integrante | Usuario de GitHub | Principales aportes |
+|---|---|---|
+| Diego Reyes | `Neif275` | ms-catalogo (CRUD, favoritos y BD), Retrofit base, integración del catálogo, pruebas del catálogo, APK firmado, roles en la app (POO), segmentación para Ventas, excepciones específicas, pruebas de interfaz y cobertura, entrega final |
+| Daniela Cuevas | `danielacuevasd` | ms-usuarios (CRUD, login y BD), integración de usuarios, API externa TheMealDB, clientes Retrofit separados, roles en ms-usuarios y ms-catalogo, recuperación de clave, accesibilidad, panel del equipo, cobertura con JaCoCo, README |
 
-| Integrante | Usuario de GitHub | Commits | Principales aportes |
-|---|---|---:|---|
-| Diego Reyes | `Neif275` | 58 | ms-catalogo (CRUD, favoritos y BD), Retrofit base, integración del catálogo, pruebas del catálogo, APK firmado, roles en la app (POO), segmentación para Ventas, excepciones específicas, pruebas de interfaz y cobertura, entrega final |
-| Daniela Cuevas | `danielacuevasd` | 59 | ms-usuarios (CRUD, login y BD), integración de usuarios, API externa TheMealDB, clientes Retrofit separados, roles en ms-usuarios y ms-catalogo, recuperación de clave, accesibilidad, panel del equipo, README |
-
-Para revisarlo en el repositorio:
+La participación de cada uno se puede comprobar en el repositorio (*Insights → Contributors*) o con:
 
 ```bash
 git shortlog -sn --no-merges develop
